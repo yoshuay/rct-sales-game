@@ -1,0 +1,22 @@
+# Credentials — never commit
+config.php
+.env
+
+# Database
+setup.sql
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Dev/internal files
+PRD.md
+PRD copy.md
+stitch-prompt.md
+translation-workbench.html
+team.php
+
+# Backend (deployed separately to Hostinger)
+api/
+admin/
+.htaccess

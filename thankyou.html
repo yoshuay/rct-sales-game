@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Thank You — Improve Your Sales Game</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="survey">
+<div id="app"></div>
+<script src="js/translations.js"></script>
+<script src="js/shared.js"></script>
+
+<style>
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  .panel { box-shadow: none !important; border: 1px solid #ccc !important; background: #fff !important; color: #000 !important; padding: 0 !important;}
+  #view_report { display: block !important; margin: 0 !important; max-width: 100% !important; }
+  #app { padding: 0 !important; }
+}
+.tab-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: var(--fg); padding: 14px 16px; border-radius: 8px; cursor: pointer; text-align: left; margin-bottom: 8px; transition: all 0.2s; display: flex; align-items: center; justify-content: space-between; font-weight: 500;}
+.tab-btn:hover { background: rgba(255,255,255,0.15); }
+.tab-btn.active { background: var(--secondary); border-color: var(--sec-text); color: #fff; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+.btn-primary { background: #1a3a5c; color: #fff; }
+</style>
+<script>
+const $ = document.getElementById('app');
+const min = Math.round((Date.now() - S.startTime)/60000);
+
+let preScore = 0;
+let postScore = 0;
+if (S.pre_comp) Object.keys(S.pre_comp).forEach(k => { if(k.endsWith('_ok') && S.pre_comp[k]) preScore++; });
+if (S.post_comp) Object.keys(S.post_comp).forEach(k => { if(k.endsWith('_ok') && S.post_comp[k]) postScore++; });
+const growth = Math.max(0, Math.round(((postScore - preScore) / 7) * 100)) || 0;
+
+let p1_acc = 0;
+if (S.p1_tokens !== undefined) p1_acc = Math.round((S.p1_tokens / 10) * 100) || 0;
+
+let p2_acc = 0;
+if (S.p2_converted !== undefined && S.p2_redraws !== undefined) {
+  const total = S.p2_converted + S.p2_redraws + (10 - S.p2_converted);
+  if (total > 0) p2_acc = Math.round((S.p2_converted / total) * 100);
+  else if (S.p2_converted > 0) p2_acc = 100;
+}
+
+function render() {
+  $.innerHTML = `
+  <div class="section no-print" style="text-align:center">
+    ${langBar()}
+    ${progressBar(100, t('complete'))}
+    <div style="font-size:56px;margin:24px 0">\u{1F389}</div>
+    <h1 style="margin-bottom:8px">${t('thank_you')}</h1>
+    <p style="margin:0 auto 32px;color:var(--sec-text);font-size:16px;max-width:480px">${t('thank_contrib')} ${t('total_time')} ~${min} ${t('minutes')}</p>
+    
+    <div style="max-width:480px;margin:0 auto 32px;text-align:left">
+      <h3 style="margin-bottom:12px;color:var(--fg-dim);text-transform:uppercase;font-size:13px;letter-spacing:1px">${t('next_action')}</h3>
+      <div class="tab-btn active" onclick="switchTab('report')" id="tab_report"><span>📊 ${t('report_btn')}</span><span>→</span></div>
+      <div class="tab-btn" onclick="switchTab('share_personal')" id="tab_share_personal"><span>💫 ${t('share_btn')}</span><span>→</span></div>
+      <div class="tab-btn" onclick="switchTab('share_manager')" id="tab_share_manager"><span>💼 ${t('manager_btn')}</span><span>→</span></div>
+    </div>
+  </div>
+
+  <!-- TAB: REPORT -->
+  <div id="view_report" style="max-width:480px;margin:0 auto" class="print-only">
+    <div class="panel" style="background:#fff;color:#1a1a1a;border-radius:12px">
+      <h2 style="color:#1a3a5c;margin-bottom:16px;border-bottom:2px solid #eee;padding-bottom:12px">📄 ${t('report_title')}</h2>
+      <p style="font-size:14px;line-height:1.6;margin-bottom:16px">
+        ${S.group === 'game' ? t('report_game') : t('report_control')}
+      </p>
+      <div style="background:#f8f9fa;padding:16px;border-radius:8px;margin-bottom:16px;border-left:4px solid #2D8544">
+        <h4 style="color:#2D8544;margin-bottom:8px">📈 Sales Knowledge Improvement</h4>
+        <p style="font-size:14px;margin:0">${t('report_growth')} <b>${growth}%</b>.</p>
+      </div>
+      ${S.group === 'game' ? `
+      <div style="background:#f8f9fa;padding:16px;border-radius:8px;margin-bottom:16px;border-left:4px solid #15789a">
+        <h4 style="color:#15789a;margin-bottom:8px">♠ Phase 1: Classification</h4>
+        <p style="font-size:14px;margin:0">${t('report_p1')} <b>${p1_acc}%</b> ${t('of_the_time')}</p>
+      </div>
+      <div style="background:#f8f9fa;padding:16px;border-radius:8px;margin-bottom:16px;border-left:4px solid #e8890c">
+        <h4 style="color:#e8890c;margin-bottom:8px">🎯 Phase 2: Roleplay Strategy</h4>
+        <p style="font-size:14px;margin:0">${t('report_p2')} <b>${p2_acc}%</b> ${t('of_the_time')}</p>
+      </div>
+      ` : ''}
+      <button class="btn btn-primary btn-full no-print" onclick="window.print()" style="margin-top:10px">${t('print_btn')}</button>
+    </div>
+  </div>
+
+  <!-- TAB: SHARE PERSONAL -->
+  <div id="view_share_personal" style="display:none;max-width:480px;margin:0 auto" class="no-print">
+    <div class="panel" style="text-align:left;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1)">
+      <h3>${t('share_btn')}</h3>
+      <p style="font-size:14px;color:var(--fg-dim);margin-bottom:20px;line-height:1.6">${t('share_personal_txt')}</p>
+      
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <input type="text" id="share_url_personal" readonly style="flex:1;padding:8px 12px;border-radius:6px;border:none;background:rgba(255,255,255,0.08);color:#fff" onclick="this.select()">
+        <button class="btn btn-g" onclick="copyGenericLink()" id="btn_copy_generic" style="padding:10px 16px;min-width:110px">${t('copy_link')}</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:24px">
+         <button class="btn" style="background:#25D366;color:#fff;flex:1;border:none;padding:10px;border-radius:6px;cursor:pointer;font-weight:600" onclick="shareWAGeneric()">${t('share_wa')}</button>
+         <button class="btn" style="background:#00B900;color:#fff;flex:1;border:none;padding:10px;border-radius:6px;cursor:pointer;font-weight:600" onclick="shareLineGeneric()">${t('share_line')}</button>
+      </div>
+      <div style="text-align:center;background:rgba(0,0,0,0.2);padding:16px;border-radius:8px">
+        <p style="font-size:12px;color:var(--fg-dim);margin-bottom:8px;text-transform:uppercase">${t('scan_qr')}</p>
+        <img id="qr_generic" src="" alt="QR Code" style="background:#fff;padding:8px;border-radius:8px;width:140px;height:140px;display:inline-block">
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: SHARE MANAGER -->
+  <div id="view_share_manager" style="display:none;max-width:480px;margin:0 auto" class="no-print">
+    <div class="panel" style="text-align:left;background:rgba(21,120,154,0.1);border:1px solid var(--secondary)">
+      <h3>${t('manager_btn')}</h3>
+      <p style="font-size:14px;color:var(--fg-dim);margin-bottom:16px;line-height:1.6">${t('share_mgr_txt')}</p>
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <input type="text" id="mgr_company" placeholder="${t('lbl_company')}" style="flex:1;padding:10px 12px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.2);color:#fff">
+        <input type="text" id="mgr_email" placeholder="${t('lbl_email')}" style="flex:1;padding:10px 12px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.2);color:#fff">
+      </div>
+      <button class="btn btn-g btn-full" onclick="generateShare()" style="padding:12px;font-size:15px;border-radius:6px">${t('btn_generate')}</button>
+      
+      <div id="share_box" style="display:none;margin-top:24px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.1)">
+        <p style="font-size:13px;color:var(--sec-text);margin-bottom:16px;text-align:center">${t('link_generated_msg')}</p>
+        <div style="background:rgba(21,120,154,0.2);padding:12px;border-radius:6px;margin-bottom:16px;text-align:center;border:1px solid var(--secondary)">
+          <p style="font-size:13px;color:#fff;margin-bottom:8px"><b>Your Live Team Dashboard:</b></p>
+          <a id="dashboard_url" href="#" target="_blank" style="color:var(--sec-text);font-size:12px;word-break:break-all;text-decoration:none"></a>
+          <p style="font-size:11px;color:var(--fg-dim);margin-top:8px">Bookmark this URL to watch your team's aggregated metrics as they complete the training!</p>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <input type="text" id="share_url" readonly style="flex:1;padding:8px 12px;border-radius:6px;border:none;background:rgba(255,255,255,0.08);color:#fff" onclick="this.select()">
+          <button class="btn btn-g" onclick="copyShareLink()" id="btn_copy" style="padding:10px 16px;min-width:110px">${t('copy_link')}</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:24px">
+           <button class="btn" style="background:#25D366;color:#fff;flex:1;border:none;padding:10px;border-radius:6px;cursor:pointer;font-weight:600" onclick="shareWA()">${t('share_wa')}</button>
+           <button class="btn" style="background:#00B900;color:#fff;flex:1;border:none;padding:10px;border-radius:6px;cursor:pointer;font-weight:600" onclick="shareLine()">${t('share_line')}</button>
+        </div>
+        <div style="text-align:center;background:rgba(0,0,0,0.2);padding:16px;border-radius:8px">
+          <p style="font-size:12px;color:var(--fg-dim);margin-bottom:8px;text-transform:uppercase">${t('scan_track_qr')}</p>
+          <img id="qr_code" src="" alt="QR Code" style="background:#fff;padding:8px;border-radius:8px;width:140px;height:140px;display:inline-block">
+        </div>
+      </div>
+    </div>
+  </div>
+  `;
+
+  // Init generic generic URL
+  setTimeout(() => {
+    const base = window.location.origin + window.location.pathname.replace('thankyou.html', '') + 'index.html';
+    const genericInput = document.getElementById('share_url_personal');
+    if(genericInput) genericInput.value = base;
+    const genericQR = document.getElementById('qr_generic');
+    if(genericQR) genericQR.src = 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + encodeURIComponent(base);
+  }, 100);
+}
+
+function switchTab(tab) {
+  document.getElementById('view_report').style.display = 'none';
+  document.getElementById('view_share_personal').style.display = 'none';
+  document.getElementById('view_share_manager').style.display = 'none';
+  document.getElementById('tab_report').classList.remove('active');
+  document.getElementById('tab_share_personal').classList.remove('active');
+  document.getElementById('tab_share_manager').classList.remove('active');
+  
+  document.getElementById('view_' + tab).style.display = 'block';
+  document.getElementById('tab_' + tab).classList.add('active');
+}
+
+let currentShareUrl = '';
+
+function generateShare() {
+  const c = document.getElementById('mgr_company').value.trim();
+  const e = document.getElementById('mgr_email').value.trim();
+  if(!c || !e) return alert(t('complete_all'));
+  
+  const base = window.location.origin + window.location.pathname.replace('thankyou.html', '') + 'index.html';
+  currentShareUrl = base + '?company=' + encodeURIComponent(c) + '&manager=' + encodeURIComponent(e);
+  
+  document.getElementById('share_url').value = currentShareUrl;
+  document.getElementById('qr_code').src = 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + encodeURIComponent(currentShareUrl);
+  
+  const dash = window.location.origin + window.location.pathname.replace('thankyou.html', '') + 'team.php?c=' + encodeURIComponent(c) + '&m=' + encodeURIComponent(e);
+  document.getElementById('dashboard_url').href = dash;
+  document.getElementById('dashboard_url').innerText = dash;
+  
+  document.getElementById('share_box').style.display = 'block';
+  
+  // Log event
+  log('manager_link_created', { ref_company: c, ref_manager: e, url: currentShareUrl });
+}
+
+function copyShareLink() {
+  navigator.clipboard.writeText(currentShareUrl).then(() => {
+    const btn = document.getElementById('btn_copy');
+    const old = btn.innerText;
+    btn.innerText = t('link_copied');
+    setTimeout(() => btn.innerText = old, 2000);
+  });
+}
+function copyGenericLink() {
+  const base = window.location.origin + window.location.pathname.replace('thankyou.html', '') + 'index.html';
+  navigator.clipboard.writeText(base).then(() => {
+    const btn = document.getElementById('btn_copy_generic');
+    const old = btn.innerText;
+    btn.innerText = t('link_copied');
+    setTimeout(() => btn.innerText = old, 2000);
+  });
+}
+
+function shareWA() { window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(t('consent_title') + '\\n' + currentShareUrl), '_blank'); }
+function shareWAGeneric() { 
+  const base = window.location.origin + window.location.pathname.replace('thankyou.html', '') + 'index.html';
+  window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(t('consent_title') + '\\n' + base), '_blank'); 
+}
+function shareLine() { window.open('https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(currentShareUrl) + '&text=' + encodeURIComponent(t('consent_title')), '_blank'); }
+function shareLineGeneric() { 
+  const base = window.location.origin + window.location.pathname.replace('thankyou.html', '') + 'index.html';
+  window.open('https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(base) + '&text=' + encodeURIComponent(t('consent_title')), '_blank'); 
+}
+
+render();
+</script>
+
+</body>
+</html>

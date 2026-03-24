@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Pre-test — Improve Your Sales Game</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+.q-card{animation:fadeUp .3s ease-out}
+.q-num{font-size:13px;color:var(--sec-text);font-weight:600;margin-bottom:4px}
+.q-text{font-size:16px;font-weight:600;color:var(--white);line-height:1.6;margin-bottom:20px}
+.q-sub{font-size:13px;color:var(--fg-dim);margin-bottom:16px}
+.opt{display:block;padding:14px 16px;border-radius:10px;margin-bottom:8px;cursor:pointer;border:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);transition:all .2s;font-size:15px;color:var(--fg);line-height:1.5;-webkit-tap-highlight-color:transparent}
+.opt:active{transform:scale(.98)}
+.opt.picked{border-color:var(--sec-text);background:var(--secondary-tint)}
+.opt input{display:none}
+.likert-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
+.likert-btn{flex:1;min-width:48px;max-width:80px;padding:12px 4px;border-radius:10px;border:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);cursor:pointer;text-align:center;transition:all .2s;-webkit-tap-highlight-color:transparent}
+.likert-btn:active{transform:scale(.95)}
+.likert-btn.picked{border-color:var(--sec-text);background:var(--secondary-tint)}
+.likert-btn .num{font-size:20px;font-weight:700;color:var(--fg);display:block}
+.likert-btn .lbl{font-size:10px;color:var(--fg-dim);display:block;margin-top:2px;line-height:1.2}
+.mini-prog{display:flex;gap:3px;margin-bottom:16px}
+.mini-prog .dot{flex:1;height:4px;border-radius:2px;transition:background .3s}
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:20px}
+</style>
+</head>
+<body class="survey">
+<div id="app" style="max-width:560px;margin:0 auto;padding:20px 16px;min-height:100vh"></div>
+<script src="js/translations.js"></script>
+<script src="js/shared.js"></script>
+<script src="js/instruments.js"></script>
+<script>
+const $=document.getElementById('app');
+
+// ============================================================
+// SURVEY ENGINE — one question at a time
+// ============================================================
+// Build question queue (evaluated once at load; page reloads on lang change)
+const seItems = SE_ITEMS(), compItems = COMP_ITEMS(), l5 = L5();
+const Q = [];
+// Section 1: SE (10 likert)
+seItems.forEach((item,i) => Q.push({
+  type:'likert', section:'Self-Efficacy', key:`se_${i+1}`,
+  text:item, scale:l5, total:seItems.length, idx:i
+}));
+// Section 2: Competency (7 MCQ)
+compItems.forEach((item,i) => Q.push({
+  type:'mcq', section:'Sales Competency', key:`c_${i+1}`,
+  text:item.q, opts:item.opts, ans:item.ans, total:compItems.length, idx:i
+}));
+
+let qi = 0;
+const answers = {};
+
+function miniProg(current, total, startIdx) {
+  return `<div class="mini-prog">${Array.from({length:total},(_,i)=>{
+    const globalI = startIdx + i;
+    const done = answers[Q[globalI]?.key] !== undefined;
+    const active = globalI === qi;
+    return `<div class="dot" style="background:${active?'var(--sec-text)':done?'var(--secondary)':'rgba(255,255,255,.12)'}"></div>`;
+  }).join('')}</div>`;
+}
+
+function render() {
+  window.scrollTo(0,0);
+  if (qi >= Q.length) { submit(); return; }
+  const q = Q[qi];
+  const secStart = Q.findIndex(x => x.section === q.section);
+  const overallPct = 15 + (qi / Q.length) * 18;
+
+  let optionsHTML = '';
+  if (q.type === 'likert') {
+    optionsHTML = `<div class="likert-row">${q.scale.map(s => {
+      const picked = answers[q.key] === s.v;
+      return `<div class="likert-btn${picked?' picked':''}" data-v="${s.v}" onclick="pick('${q.key}',${s.v})">
+        <span class="num">${s.s}</span><span class="lbl">${s.l}</span>
+      </div>`;
+    }).join('')}</div>`;
+  } else {
+    optionsHTML = q.opts.map((o,j) => {
+      const picked = answers[q.key] === j;
+      return `<label class="opt${picked?' picked':''}" data-v="${j}" onclick="pick('${q.key}',${j})">
+        <input type="radio" name="${q.key}" value="${j}"><span>${o}</span>
+      </label>`;
+    }).join('');
+  }
+
+  $.innerHTML = `<div class="section">
+    ${langBar()}
+    ${progressBar(overallPct, t('pretest_label'))}
+    <div class="q-card">
+      <div class="q-num">${t('question_fmt').replace('{n}',q.idx+1).replace('{t}',q.total)}</div>
+      <div class="q-text">${q.text}</div>
+      ${q.type==='likert'?`<div class="q-sub">${t('rate_agreement')}</div>`:''}
+      ${optionsHTML}
+    </div>
+    ${typeof miniProg === 'function' ? (Q[qi]?.total ? miniProg(Q[qi].idx, Q[qi].total, Q.findIndex(x=>x.section===Q[qi].section)) : miniProg(Q[qi]?.section||'')) : ''}
+    <div class="nav-row">
+      <button class="btn btn-ghost" style="padding:10px 20px;font-size:14px" onclick="goBack()" ${qi===0?'disabled style="opacity:.3;padding:10px 20px;font-size:14px"':''}>${t('back')}</button>
+      <span style="font-size:13px;color:var(--fg-dim)">${qi+1} / ${Q.length}</span>
+      <button class="btn btn-g" style="padding:10px 20px;font-size:14px" onclick="goNext()" id="nextBtn" ${answers[Q[qi].key]===undefined?'disabled':''}>${t('next_arrow')}</button>
+    </div>
+  </div>`;
+}
+
+window.pick = function(key, val) {
+  answers[key] = val;
+  // Update visuals in-place — no full re-render
+  document.querySelectorAll('.likert-btn').forEach(el => {
+    el.classList.toggle('picked', parseInt(el.dataset.v) === val);
+  });
+  document.querySelectorAll('.opt').forEach(el => {
+    el.classList.toggle('picked', parseInt(el.dataset.v) === val);
+  });
+  // Enable Next button
+  const nb = document.getElementById('nextBtn');
+  if (nb) nb.disabled = false;
+};
+
+window.goBack = function() { if(qi>0){qi--;render();} };
+window.goNext = function() {
+  if (answers[Q[qi].key] === undefined) return;
+  // On last question, check all are answered
+  if (qi >= Q.length - 1) {
+    const missing = Q.findIndex(q => answers[q.key] === undefined);
+    if (missing >= 0) {
+      qi = missing;
+      render();
+      document.getElementById('app').insertAdjacentHTML('afterbegin',
+        `<div id="skipWarn" style="background:var(--highlight-tint);border:1px solid var(--highlight-border);border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:14px;color:var(--hl-text);animation:fadeUp .3s">${t('skip_warn')}</div>`);
+      setTimeout(() => document.getElementById('skipWarn')?.remove(), 3000);
+      return;
+    }
+  }
+  qi++;
+  render();
+};
+
+function submit() {
+  // Split answers back into SE and Comp
+  const se = {}, comp = {};
+  for (const [k,v] of Object.entries(answers)) {
+    if (k.startsWith('se_')) se[k] = v;
+    else if (k.startsWith('c_')) {
+      const idx = parseInt(k.split('_')[1]) - 1;
+      comp[k] = v;
+      comp[k + '_ok'] = v === compItems[idx].ans;
+    }
+  }
+  S.pre_se = se;
+  S.pre_comp = comp;
+  log('pre_self_efficacy', se);
+  log('pre_competency', comp);
+
+  // Randomize
+  S.group = Math.random() < 0.5 ? 'control' : 'game';
+  log('randomized', {group: S.group});
+  saveState();
+
+  // Transition screen
+  $.innerHTML = `<div class="section" style="text-align:center;padding:40px 20px">
+    <div style="margin-bottom:16px">${S.group==='game'?'<img src="img/card_back.png" alt="" style="height:80px;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.4)">':'<span style="font-size:48px">📖</span>'}</div>
+    <h2>${S.group==='game'?t('game_training'):t('slide_training')}</h2>
+    <p style="color:var(--fg-dim);margin:12px auto 24px;max-width:440px">${S.group==='game'
+      ?t('game_intro_text')
+      :t('slide_intro_text')}</p>
+    <button class="btn btn-g" onclick="goTo('${S.group==='game'?'training-game.html':'training-control.html'}')">${S.group==='game'?t('start_game'):t('begin_training')}</button>
+  </div>`;
+}
+
+render();
+</script>
+</body>
+</html>

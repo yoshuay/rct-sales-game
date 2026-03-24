@@ -1,0 +1,158 @@
+{
+  "_readme": "Image manifest for Improve Your Sales Game RCT. Upload images to the paths listed below. All images should be JPEG, 750x500px recommended for cards, 1200x400px for slide headers.",
+
+  "phase1": {
+    "_folder": "img/phase1/",
+    "_style": "Storybook illustration style, warm tones, hand-drawn appearance",
+    "card_01.jpg": {
+      "title": "A Sudden Call",
+      "stage": "prospecting",
+      "description": "A young salesperson in a suit at a desk, picking up a phone with a confident smile. Office setting with warm lighting. Light bulb/idea icon above head."
+    },
+    "card_02.jpg": {
+      "title": "The Deep Dive",
+      "stage": "preapproach",
+      "description": "A salesperson at a computer screen showing a LinkedIn profile and company data. Books and notes on the desk. Research/preparation theme."
+    },
+    "card_03.jpg": {
+      "title": "Is this your problem?",
+      "stage": "needs",
+      "description": "A salesperson in conversation with a prospect across a table. The salesperson is leaning forward, listening. Empathetic body language."
+    },
+    "card_04.jpg": {
+      "title": "We have this...and this...",
+      "stage": "presentation",
+      "description": "An overeager salesperson gesturing at a complex screen full of jargon. The prospect looks confused and overwhelmed. Clock/time pressure visible."
+    },
+    "card_05.jpg": {
+      "title": "This is how it can help...",
+      "stage": "presentation",
+      "description": "Two professionals at a laptop, salesperson pointing at the screen. The prospect is engaged and nodding. Clean, focused presentation."
+    },
+    "card_06.jpg": {
+      "title": "Lukewarm Reception",
+      "stage": "objections",
+      "description": "Two people standing, one (salesperson) gesturing while the other (prospect) has arms crossed and avoids eye contact. Tension visible."
+    },
+    "card_07.jpg": {
+      "title": "But I...",
+      "stage": "objections",
+      "description": "A female prospect with hand raised (objecting) while a male salesperson responds calmly with open palms. Professional disagreement."
+    },
+    "card_08.jpg": {
+      "title": "Looking Good?",
+      "stage": "closing",
+      "description": "A salesperson showing a document/tablet to a prospect who is leaning in with interest. Almost-there energy. Clipboard visible."
+    },
+    "card_09.jpg": {
+      "title": "Let's sign this...",
+      "stage": "closing",
+      "description": "Close-up of two hands — one signing a document, the other resting near a handshake. Contract papers on a desk. Deal closing moment."
+    },
+    "card_10.jpg": {
+      "title": "How are you doing?",
+      "stage": "followup",
+      "description": "A salesperson on the phone smiling warmly. Home/relaxed office setting. Follow-up call energy — checking in, not selling."
+    }
+  },
+
+  "phase2_events": {
+    "_folder": "img/phase2/",
+    "_style": "Geometric/abstract, stage-colored gradient backgrounds, minimal shapes suggesting the theme",
+    "event_01.jpg": {
+      "title": "Budget Freeze",
+      "stage": "objections",
+      "cp": 4,
+      "description": "Abstract: frozen/locked shapes (padlock, ice crystal) on purple gradient. Suggests financial constraint."
+    },
+    "event_02.jpg": {
+      "title": "Tech Confusion",
+      "stage": "presentation",
+      "cp": 3,
+      "description": "Abstract: tangled lines, mismatched puzzle pieces on red gradient. Suggests technical complexity."
+    },
+    "event_03.jpg": {
+      "title": "Ghosted After Demo",
+      "stage": "followup",
+      "cp": 2,
+      "description": "Abstract: fading circles, dotted lines trailing off on blue gradient. Suggests disappearance/silence."
+    },
+    "event_04.jpg": {
+      "title": "Competitor Threat",
+      "stage": "objections",
+      "cp": 5,
+      "description": "Abstract: two opposing diamonds/shields on purple gradient. Suggests rivalry/comparison."
+    },
+    "event_05.jpg": {
+      "title": "Feature Gap",
+      "stage": "presentation",
+      "cp": 3,
+      "description": "Abstract: rectangle with a missing piece/gap on red gradient. Suggests incompleteness."
+    },
+    "event_06.jpg": {
+      "title": "Stakeholder Block",
+      "stage": "closing",
+      "cp": 4,
+      "description": "Abstract: hierarchy of circles with a barrier line on green gradient. Suggests organizational blockage."
+    },
+    "event_07.jpg": {
+      "title": "Needs Unclear",
+      "stage": "needs",
+      "cp": 2,
+      "description": "Abstract: concentric blurry circles, question-mark shapes on orange gradient. Suggests uncertainty."
+    },
+    "event_08.jpg": {
+      "title": "Price Pushback",
+      "stage": "objections",
+      "cp": 4,
+      "description": "Abstract: upward triangle (price) with a horizontal barrier on purple gradient. Suggests price resistance."
+    },
+    "event_09.jpg": {
+      "title": "Stalled Deal",
+      "stage": "closing",
+      "cp": 3,
+      "description": "Abstract: clock face with stalled hands, rectangle (contract) on green gradient. Suggests delay."
+    },
+    "event_10.jpg": {
+      "title": "Wrong Persona",
+      "stage": "needs",
+      "cp": 2,
+      "description": "Abstract: two circles (people) with an X between them on orange gradient. Suggests mismatch."
+    }
+  },
+
+  "phase2_actions": {
+    "_folder": "img/phase2/",
+    "_style": "Same geometric style as events but darker/richer tones, suggesting tools/tactics",
+    "action_01.jpg": {"title": "ROI Calculator", "stage": "objections", "power": 4, "description": "Abstract: upward trend line in a chart frame. Suggests financial analysis."},
+    "action_02.jpg": {"title": "Case Study", "stage": "objections", "power": 3, "description": "Abstract: document with a checkmark. Suggests proof/evidence."},
+    "action_03.jpg": {"title": "Live Demo", "stage": "presentation", "power": 5, "description": "Abstract: screen with play button. Suggests demonstration."},
+    "action_04.jpg": {"title": "Discovery Questions", "stage": "needs", "power": 4, "description": "Abstract: expanding dots/circles from center. Suggests exploration."},
+    "action_05.jpg": {"title": "Executive Sponsor", "stage": "closing", "power": 5, "description": "Abstract: large circle (exec) with smaller circles. Suggests authority."},
+    "action_06.jpg": {"title": "Follow-up Sequence", "stage": "followup", "power": 4, "description": "Abstract: three connected circles in a line. Suggests sequence."},
+    "action_07.jpg": {"title": "Competitive Battlecard", "stage": "objections", "power": 5, "description": "Abstract: two columns side by side. Suggests comparison."},
+    "action_08.jpg": {"title": "Technical Deep Dive", "stage": "presentation", "power": 4, "description": "Abstract: concentric circles, bullseye. Suggests depth."},
+    "action_09.jpg": {"title": "Mutual Action Plan", "stage": "closing", "power": 4, "description": "Abstract: timeline with dots/milestones. Suggests planning."},
+    "action_10.jpg": {"title": "Pain Amplification", "stage": "needs", "power": 3, "description": "Abstract: downward triangle with exclamation. Suggests urgency."},
+    "action_11.jpg": {"title": "Trial Offer", "stage": "closing", "power": 3, "description": "Abstract: diamond with inner circle. Suggests try/test."},
+    "action_12.jpg": {"title": "Reframe Value", "stage": "objections", "power": 4, "description": "Abstract: arrow transforming square to diamond. Suggests reframing."},
+    "action_13.jpg": {"title": "Warm Check-in", "stage": "followup", "power": 3, "description": "Abstract: warm concentric circles, heartbeat line. Suggests care."},
+    "action_14.jpg": {"title": "Needs Summary", "stage": "needs", "power": 3, "description": "Abstract: list/document with highlighted rows. Suggests summary."},
+    "action_15.jpg": {"title": "Whiteboard Session", "stage": "presentation", "power": 4, "description": "Abstract: rectangle (board) with trend lines and circles. Suggests visual mapping."}
+  },
+
+  "slides": {
+    "_folder": "img/slides/",
+    "_style": "Clean, professional, stage-colored headers. 1200x300px recommended.",
+    "header_intro.jpg": {"description": "Sales process overview — funnel graphic or 7 connected icons on teal/blue gradient."},
+    "header_prospecting.jpg": {"description": "Prospecting — phone, magnifying glass, network icons on blue (#2E86AB) gradient."},
+    "header_preapproach.jpg": {"description": "Pre-approach — clipboard, laptop, research icons on purple (#7B4FA0) gradient."},
+    "header_needs.jpg": {"description": "Needs Analysis — target, question mark, ear icons on orange (#E8890C) gradient."},
+    "header_presentation.jpg": {"description": "Presentation — chart, lightbulb, screen icons on red (#C73E1D) gradient."},
+    "header_objections.jpg": {"description": "Handling Objections — shield, speech bubble, handshake on purple (#8B3A62) gradient."},
+    "header_closing.jpg": {"description": "Closing — pen, document, handshake icons on green (#2D8544) gradient."},
+    "header_followup.jpg": {"description": "Follow-up — phone, star, refresh icons on blue (#4A5899) gradient."},
+    "header_scenarios.jpg": {"description": "Real scenarios — movie clapboard, briefcase on dark blue gradient."},
+    "header_summary.jpg": {"description": "Summary — complete funnel graphic with all 7 stages flowing downward."}
+  }
+}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Consent — Improve Your Sales Game</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="survey">
+<div id="app"></div>
+<script src="js/translations.js"></script>
+<script src="js/shared.js"></script>
+
+<script>
+const $ = document.getElementById('app');
+
+function showConsent() {
+  $.innerHTML = `<div class="section" style="text-align:center">
+    ${langBar()}
+    <div style="margin:20px 0"><img src="img/card_back.png" alt="Sales Game" style="height:90px;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.4)"></div>
+    <h1>${t('consent_title')}</h1>
+    <p style="color:var(--sec-text);margin-bottom:24px">${t('consent_subtitle')}</p>
+    <div class="panel" style="text-align:left;max-width:520px;margin:0 auto 24px">
+      <h3>${t('consent_about')}</h3>
+      <p>${t('consent_about_text')}</p>
+      <h3>${t('what_you_do')}</h3>
+      <p>${t('consent_steps').replace(/\n/g,'<br>')}</p>
+      <h3>${t('your_rights')}</h3>
+      <p>${t('consent_rights')}</p>
+    </div>
+    <button class="btn btn-g" onclick="showDemo()">${t('consent_btn')}</button>
+  </div>`;
+}
+
+function showDemo() {
+  log('page_visit',{page:'demographics'});
+  $.innerHTML = `<div class="section">
+    ${langBar()}${progressBar(5,t('section_demo'))}
+    <h2>${t('about_you')}</h2>
+    <div class="panel-w">
+      ${S.ref_m ? `<div class="form-group"><label>${t('part_email')}</label><input type="email" id="d_email" placeholder="${t('part_email_ph')}" style="width:100%;padding:10px;border-radius:6px;border:none;background:rgba(255,255,255,0.08);color:#fff;margin-top:4px;font-size:16px"></div>` : ''}
+      <div class="form-group"><label>${t('age_group')}</label><select id="d_age"><option value="">${t('select_ph')}</option><option>18-24</option><option>25-34</option><option>35-44</option><option>45+</option></select></div>
+      <div class="form-group"><label>${t('gender')}</label><select id="d_gen"><option value="">${t('select_ph')}</option><option>${t('male')}</option><option>${t('female')}</option><option>${t('other_gender')}</option></select></div>
+      <div class="form-group"><label>${t('education')}</label><select id="d_edu"><option value="">${t('select_ph')}</option><option>${t('high_school')}</option><option>${t('vocational')}</option><option>${t('bachelors')}</option><option>${t('masters_plus')}</option></select></div>
+      <div class="form-group"><label>${t('sales_exp')}</label><select id="d_exp"><option value="">${t('select_ph')}</option><option>${t('novice')}</option><option>${t('exp_1_3')}</option><option>${t('exp_3_5')}</option><option>${t('exp_5_plus')}</option></select></div>
+      <div class="form-group"><label>${t('industry')}</label><select id="d_ind"><option value="">${t('select_ph')}</option><option>${t('ind_tech')}</option><option>${t('ind_retail')}</option><option>${t('ind_services')}</option><option>${t('ind_realestate')}</option><option>${t('ind_edu')}</option><option>${t('ind_other')}</option></select></div>
+      <div class="form-group"><label>${t('game_freq')}</label><select id="d_gam"><option value="">${t('select_ph')}</option><option>${t('never')}</option><option>${t('monthly')}</option><option>${t('weekly')}</option><option>${t('daily')}</option></select></div>
+    </div>
+    <button class="btn btn-g btn-full" onclick="submitDemo()">${t('continue_btn')}</button>
+  </div>`;
+}
+
+function submitDemo() {
+  const ids=['d_age','d_gen','d_edu','d_exp','d_ind','d_gam'];
+  if (S.ref_m) ids.unshift('d_email');
+  const v={};
+  for(const id of ids){v[id]=document.getElementById(id).value;if(!v[id]){alert(t('complete_all'));return;}}
+  S.demo=v; log('demographics',v); goTo('pretest.html');
+}
+
+showConsent();
+</script>
+
+</body>
+</html>
