@@ -5,101 +5,388 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>Thank You — Improve Your Sales Game</title>
 <link rel="stylesheet" href="css/style.css">
+<style>
+/* ── print ────────────────────────────────────────────────── */
+@media print {
+  body{background:#fff!important;color:#000!important}
+  .no-print{display:none!important}
+  .print-only{display:block!important}
+  .report-card{box-shadow:none!important;border:1px solid #ddd!important;background:#fff!important;break-inside:avoid}
+  #app{padding:0!important}
+}
+/* ── tabs ─────────────────────────────────────────────────── */
+.tab-btn{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--fg);padding:14px 16px;border-radius:8px;cursor:pointer;text-align:left;margin-bottom:8px;transition:all .2s;display:flex;align-items:center;justify-content:space-between;font-weight:500}
+.tab-btn:hover{background:rgba(255,255,255,.12)}
+.tab-btn.active{background:var(--secondary);border-color:var(--sec-text);color:#fff;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+/* ── report cards ─────────────────────────────────────────── */
+.report-card{background:#fff;color:#1a1a1a;border-radius:14px;padding:20px 22px;margin-bottom:18px;box-shadow:0 2px 16px rgba(0,0,0,.08)}
+.report-card h3{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;color:#1a3a5c;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+/* ── gauge ────────────────────────────────────────────────── */
+.gauge-wrap{text-align:center;margin-bottom:4px}
+.gauge-arc{transform-origin:center;transition:stroke-dashoffset .9s cubic-bezier(.4,0,.2,1)}
+/* ── radar ────────────────────────────────────────────────── */
+.radar-label{font-size:10px;font-weight:700;fill:#1a3a5c;font-family:'Source Sans 3',sans-serif}
+/* ── funnel bars ──────────────────────────────────────────── */
+.fbar-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.fbar-row .fbar-lbl{font-size:12px;font-weight:700;color:#1a3a5c;width:96px;flex-shrink:0;text-align:right}
+.fbar-row .fbar-track{flex:1;height:12px;background:#f0f2f5;border-radius:6px;overflow:hidden}
+.fbar-row .fbar-fill{height:100%;border-radius:6px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.fbar-row .fbar-pct{font-size:11px;font-weight:700;width:36px;text-align:left;color:#1a3a5c}
+.confusion-chip{display:inline-block;font-size:10px;padding:1px 7px;border-radius:10px;font-weight:600;margin-top:3px}
+/* ── round timeline ───────────────────────────────────────── */
+.round-strip{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.rnd-dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+/* ── interview probes ─────────────────────────────────────── */
+.probe-card{background:#f8f9fb;border-radius:10px;padding:12px 14px;margin-bottom:10px;border-left:4px solid #1a3a5c}
+.probe-card .probe-dim{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.probe-card p{font-size:13px;color:#2a3a4a;line-height:1.6;font-style:italic;margin:0}
+/* ── stat pills ───────────────────────────────────────────── */
+.stat-pill{background:#f0f4f8;border-radius:10px;padding:12px 16px;text-align:center;flex:1;min-width:0}
+.stat-pill .sp-val{font-size:26px;font-weight:800;color:#1a3a5c;line-height:1}
+.stat-pill .sp-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#7a8a9a;margin-top:3px}
+/* ── share ────────────────────────────────────────────────── */
+.btn-primary{background:#1a3a5c;color:#fff}
+</style>
 </head>
 <body class="survey">
 <div id="app"></div>
 <script src="js/translations.js"></script>
 <script src="js/shared.js"></script>
-
-<style>
-@media print {
-  body { background: #fff !important; color: #000 !important; }
-  .no-print { display: none !important; }
-  .print-only { display: block !important; }
-  .panel { box-shadow: none !important; border: 1px solid #ccc !important; background: #fff !important; color: #000 !important; padding: 0 !important;}
-  #view_report { display: block !important; margin: 0 !important; max-width: 100% !important; }
-  #app { padding: 0 !important; }
-}
-.tab-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: var(--fg); padding: 14px 16px; border-radius: 8px; cursor: pointer; text-align: left; margin-bottom: 8px; transition: all 0.2s; display: flex; align-items: center; justify-content: space-between; font-weight: 500;}
-.tab-btn:hover { background: rgba(255,255,255,0.15); }
-.tab-btn.active { background: var(--secondary); border-color: var(--sec-text); color: #fff; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
-.btn-primary { background: #1a3a5c; color: #fff; }
-</style>
 <script>
-const $ = document.getElementById('app');
-const min = Math.round((Date.now() - S.startTime)/60000);
+const $=document.getElementById('app');
+const min=Math.round((Date.now()-S.startTime)/60000);
 
-let preScore = 0;
-let postScore = 0;
-if (S.pre_comp) Object.keys(S.pre_comp).forEach(k => { if(k.endsWith('_ok') && S.pre_comp[k]) preScore++; });
-if (S.post_comp) Object.keys(S.post_comp).forEach(k => { if(k.endsWith('_ok') && S.post_comp[k]) postScore++; });
-const growth = Math.max(0, Math.round(((postScore - preScore) / 7) * 100)) || 0;
+// ── ADAPTS-SV pre/post scores ───────────────────────────────
+const adaptsv=computeADAPTS_SV(S);
+const {preScore,postScore,gain}=adaptsv;
 
-let p1_acc = 0;
-if (S.p1_tokens !== undefined) p1_acc = Math.round((S.p1_tokens / 10) * 100) || 0;
+// ── Self-Efficacy pre/post scores ────────────────────────────
+const se_scores=computeSE(S);
+const sePost=se_scores.postScore, sePre=se_scores.preScore, seGain=se_scores.gain;
 
-let p2_acc = 0;
-if (S.p2_converted !== undefined && S.p2_redraws !== undefined) {
-  const total = S.p2_converted + S.p2_redraws + (10 - S.p2_converted);
-  if (total > 0) p2_acc = Math.round((S.p2_converted / total) * 100);
-  else if (S.p2_converted > 0) p2_acc = 100;
+// P1 per-stage data (game only)
+const p1r=S.p1_results||[];
+const STAGES=['prospecting','preapproach','needs','presentation','objections','closing','followup'];
+const STAGE_LABELS={prospecting:'Prospecting',preapproach:'Pre-approach',needs:'Needs Analysis',presentation:'Presentation',objections:'Objections',closing:'Closing',followup:'Follow-up'};
+const STAGE_COLORS={prospecting:'#2E86AB',preapproach:'#7B4FA0',needs:'#E8890C',presentation:'#C73E1D',objections:'#8B3A62',closing:'#2D8544',followup:'#4A5899'};
+
+function stageStats(stage){
+  const items=p1r.filter(r=>r.stage===stage);
+  if(!items.length) return null;
+  const ok=items.filter(r=>r.ok).length;
+  const wrong=items.filter(r=>!r.ok);
+  const confused={};
+  wrong.forEach(r=>{confused[r.chosen]=(confused[r.chosen]||0)+1;});
+  const topConfuse=Object.entries(confused).sort((a,b)=>b[1]-a[1])[0];
+  return {acc:Math.round((ok/items.length)*100),total:items.length,topConfuse:topConfuse?topConfuse[0]:null};
 }
 
-function render() {
-  $.innerHTML = `
+// P2 situational stats
+const p2l=S.p2_log||[];
+const p2winRate=p2l.length?Math.round((p2l.filter(l=>l.win).length/p2l.length)*100):null;
+const p2matchRate=p2l.length?Math.round((p2l.filter(l=>l.match).length/p2l.length)*100):null;
+const wins=p2l.filter(l=>l.win), losses=p2l.filter(l=>!l.win);
+const avgWinMargin=wins.length?Math.round(wins.reduce((s,l)=>s+(l.tp-l.cp),0)/wins.length*10)/10:null;
+
+// Control scenario stats
+const scnr=S.ctrl_scn_results||[];
+const scnRate=scnr.length?Math.round((scnr.filter(r=>r.ok).length/scnr.length)*100):null;
+const ctrlQzr=S.ctrl_quiz_results||[];
+
+// ── Gauge SVG ───────────────────────────────────────────────
+function gaugeSVG(score){
+  const safe=score??0;
+  const R=56, circ=Math.PI*R; // half-circle
+  const offset=circ-(safe/100)*circ;
+  const col=safe>=70?'#2D8544':safe>=45?'#e8890c':'#c62828';
+  const band=safe>=70?'Advanced':safe>=45?'Proficient':'Developing';
+  return `<svg viewBox="0 0 130 72" width="160" height="90">
+    <path d="M 9 65 A ${R} ${R} 0 0 1 121 65" fill="none" stroke="#f0f2f5" stroke-width="12" stroke-linecap="round"/>
+    <path d="M 9 65 A ${R} ${R} 0 0 1 121 65" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round"
+          stroke-dasharray="${circ}" stroke-dashoffset="${offset}" class="gauge-arc"/>
+    <text x="65" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="${col}" font-family="'Playfair Display',serif">${score!==null?safe:'—'}</text>
+    <text x="65" y="70" text-anchor="middle" font-size="9" fill="#7a8a9a" font-family="'Source Sans 3',sans-serif">${band.toUpperCase()}</text>
+  </svg>`;
+}
+
+// ── ADAPTS-SV band labels ───────────────────────────────────
+function adaptsvBand(score){
+  if(score===null) return {lbl:'—',col:'#aaa',desc:'No data'};
+  if(score>=70) return {lbl:'High',col:'#2D8544',desc:'Demonstrates strong adaptive selling behaviours. Readily changes approach, experiments with methods, and tailors interactions to individual customers.'};
+  if(score>=45) return {lbl:'Moderate',col:'#e8890c',desc:'Shows adaptive selling potential with room to develop. Benefits from structured coaching on reading situational cues and flexing communication style.'};
+  return {lbl:'Developing',col:'#c62828',desc:'Early-stage adaptive selling repertoire. Likely relies on a fixed approach. Structured training and deliberate practice are recommended before independent prospecting.'};
+}
+
+// ── Self-Efficacy band labels ────────────────────────────────
+function seBand(score){
+  if(score===null) return {lbl:'—',col:'#aaa',desc:'Self-efficacy data not available.'};
+  if(score>=70) return {lbl:'High Confidence',col:'#2D8544',desc:'Approaches the full sales process with strong self-belief. Likely to initiate conversations proactively, handle objections calmly, and close with confidence.'};
+  if(score>=45) return {lbl:'Moderate Confidence',col:'#e8890c',desc:'Comfortable with many parts of the sales process, with some stages still building. Targeted practice in lower-confidence areas will accelerate growth.'};
+  return {lbl:'Building Confidence',col:'#c62828',desc:'Still developing confidence across the sales process — this is normal early in a sales career. Repeated practice and structured coaching will build the self-belief needed for effective selling.'};
+}
+
+// ── Render ──────────────────────────────────────────────────
+function render(){
+  $.innerHTML=`
+  <!-- header -->
   <div class="section no-print" style="text-align:center">
     ${langBar()}
-    ${progressBar(100, t('complete'))}
-    <div style="font-size:56px;margin:24px 0">\u{1F389}</div>
-    <h1 style="margin-bottom:8px">${t('thank_you')}</h1>
-    <p style="margin:0 auto 32px;color:var(--sec-text);font-size:16px;max-width:480px">${t('thank_contrib')} ${t('total_time')} ~${min} ${t('minutes')}</p>
-    
-    <div style="max-width:480px;margin:0 auto 32px;text-align:left">
-      <h3 style="margin-bottom:12px;color:var(--fg-dim);text-transform:uppercase;font-size:13px;letter-spacing:1px">${t('next_action')}</h3>
+    ${progressBar(100,t('complete'))}
+    <div style="font-size:48px;margin:20px 0">🎉</div>
+    <h1 style="margin-bottom:6px">${t('thank_you')}</h1>
+    <p style="margin:0 auto 28px;color:var(--sec-text);font-size:15px;max-width:460px">${t('thank_contrib')} ${t('total_time')} ~${min} ${t('minutes')}</p>
+    <div style="max-width:480px;margin:0 auto 28px;text-align:left">
+      <h3 style="margin-bottom:10px;color:var(--fg-dim);text-transform:uppercase;font-size:12px;letter-spacing:1px">${t('next_action')}</h3>
       <div class="tab-btn active" onclick="switchTab('report')" id="tab_report"><span>📊 ${t('report_btn')}</span><span>→</span></div>
       <div class="tab-btn" onclick="switchTab('share_personal')" id="tab_share_personal"><span>💫 ${t('share_btn')}</span><span>→</span></div>
       <div class="tab-btn" onclick="switchTab('share_manager')" id="tab_share_manager"><span>💼 ${t('manager_btn')}</span><span>→</span></div>
     </div>
   </div>
 
-  <!-- TAB: REPORT -->
-  <div id="view_report" style="max-width:480px;margin:0 auto" class="print-only">
-    <div class="panel" style="background:#fff;color:#1a1a1a;border-radius:12px">
-      <h2 style="color:#1a3a5c;margin-bottom:16px;border-bottom:2px solid #eee;padding-bottom:12px">📄 ${t('report_title')}</h2>
-      <p style="font-size:14px;line-height:1.6;margin-bottom:16px">
-        ${S.group === 'game' ? t('report_game') : t('report_control')}
+  <!-- ══ TAB: FULL REPORT ══════════════════════════════════ -->
+  <div id="view_report" style="max-width:540px;margin:0 auto" class="print-only">
+
+    <!-- §1 ADAPTS-SV Score (Post) -->
+    <div class="report-card">
+      <h3>📊 Adaptive Selling Score</h3>
+      <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+        <div class="gauge-wrap">${gaugeSVG(postScore)}</div>
+        <div style="flex:1;min-width:160px">
+          <p style="font-size:13px;color:#3a4a5a;line-height:1.7;margin-bottom:10px">
+            ${adaptsvBand(postScore).desc}
+          </p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${gain!==null?`<span style="font-size:11px;background:#2D854412;color:#2D8544;border:1px solid #2D854430;padding:3px 10px;border-radius:20px;font-weight:700">ADAPTS-SV Gain: ${gain>=0?'+':''}${gain}%</span>`:''}
+            <span style="font-size:11px;background:#1a3a5c12;color:#1a3a5c;border:1px solid #1a3a5c30;padding:3px 10px;border-radius:20px;font-weight:700">Group: ${S.group==='game'?'Training Game':'Control'}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- §2 ADAPTS-SV Pre → Post -->
+    <div class="report-card">
+      <h3>🔬 ADAPTS-SV Adaptive Selling Profile</h3>
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px">
+        <div style="text-align:center;flex:1;background:#f8f9fb;border-radius:10px;padding:14px">
+          <div style="font-size:28px;font-weight:800;color:#1a3a5c">${preScore!==null?preScore+'%':'—'}</div>
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#7a8a9a;margin-top:3px">Pre-training</div>
+        </div>
+        <div style="font-size:22px;color:#7a8a9a;flex-shrink:0">→</div>
+        <div style="text-align:center;flex:1;background:${gain!==null&&gain>0?'#f0f9f3':'#f8f9fb'};border-radius:10px;padding:14px;border:${gain!==null&&gain>0?'2px solid #2D8544':'2px solid transparent'}">
+          <div style="font-size:28px;font-weight:800;color:${adaptsvBand(postScore).col}">${postScore!==null?postScore+'%':'—'}</div>
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#7a8a9a;margin-top:3px">Post-training</div>
+        </div>
+      </div>
+      ${gain!==null?`
+      <div style="background:#f0f2f5;border-radius:8px;overflow:hidden;height:8px;margin-bottom:8px">
+        <div style="width:${Math.min(100,postScore??0)}%;height:100%;background:linear-gradient(90deg,#2E86AB,#2D8544);border-radius:8px;transition:width .8s"></div>
+      </div>
+      <p style="font-size:12px;color:#3a4a5a;margin-top:6px">
+        ${gain>0
+          ? `Current adaptive selling level: <b>${postScore}%</b> — up <b>${gain} points</b> since pre-training.`
+          : gain===0
+          ? `Adaptive selling score is consistently at <b>${postScore}%</b>, reflecting established selling flexibility.`
+          : `Current adaptive selling level: <b>${postScore}%</b>. (Pre-training: ${preScore}%) — one snapshot in time; context and fatigue effects may apply.`}
+      </p>`:'<p style="font-size:12px;color:#9aabb8">Pre or post data not yet available.</p>'}
+      <p style="font-size:11px;color:#9aabb8;margin-top:10px;border-top:1px solid #f0f2f5;padding-top:10px">
+        ADAPTS-SV (Shortened Version) is a validated 5-item adaptive selling scale (Robinson, Marshall, Moncrief &amp; Lassk, 2002; α = .84). Items rated 1–7 (Strongly Disagree → Strongly Agree), normalised to 0–100.
       </p>
-      <div style="background:#f8f9fa;padding:16px;border-radius:8px;margin-bottom:16px;border-left:4px solid #2D8544">
-        <h4 style="color:#2D8544;margin-bottom:8px">📈 Sales Knowledge Improvement</h4>
-        <p style="font-size:14px;margin:0">${t('report_growth')} <b>${growth}%</b>.</p>
-      </div>
-      ${S.group === 'game' ? `
-      <div style="background:#f8f9fa;padding:16px;border-radius:8px;margin-bottom:16px;border-left:4px solid #15789a">
-        <h4 style="color:#15789a;margin-bottom:8px">♠ Phase 1: Classification</h4>
-        <p style="font-size:14px;margin:0">${t('report_p1')} <b>${p1_acc}%</b> ${t('of_the_time')}</p>
-      </div>
-      <div style="background:#f8f9fa;padding:16px;border-radius:8px;margin-bottom:16px;border-left:4px solid #e8890c">
-        <h4 style="color:#e8890c;margin-bottom:8px">🎯 Phase 2: Roleplay Strategy</h4>
-        <p style="font-size:14px;margin:0">${t('report_p2')} <b>${p2_acc}%</b> ${t('of_the_time')}</p>
-      </div>
-      ` : ''}
-      <button class="btn btn-primary btn-full no-print" onclick="window.print()" style="margin-top:10px">${t('print_btn')}</button>
+    </div>
+
+    <!-- §3 Sales Self-Efficacy -->
+    <div class="report-card">
+      <h3>💪 Sales Self-Efficacy</h3>
+      ${(()=>{
+        if(sePost===null) return '<p style="font-size:13px;color:#9aabb8">Self-efficacy data not yet recorded.</p>';
+        const band=seBand(sePost);
+        const seStageLabels={prospecting:'Prospecting',needs:'Needs Analysis',presentation:'Presentation',objections:'Objections',closing:'Closing'};
+        const seStageColors={prospecting:STAGE_COLORS.prospecting,needs:STAGE_COLORS.needs,presentation:STAGE_COLORS.presentation,objections:STAGE_COLORS.objections,closing:STAGE_COLORS.closing};
+        return `
+        <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:16px">
+          <div class="gauge-wrap">${gaugeSVG(sePost)}</div>
+          <div style="flex:1;min-width:160px">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#7a8a9a;margin-bottom:4px">Current Level</div>
+            <div style="font-size:17px;font-weight:800;color:${band.col};margin-bottom:6px">${band.lbl}</div>
+            <p style="font-size:13px;color:#3a4a5a;line-height:1.6;margin:0">${band.desc}</p>
+          </div>
+        </div>
+        ${sePre!==null?`
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+          <div style="text-align:center;flex:1;background:#f8f9fb;border-radius:10px;padding:12px">
+            <div style="font-size:24px;font-weight:800;color:#1a3a5c">${sePre}%</div>
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#7a8a9a;margin-top:3px">Before</div>
+          </div>
+          <div style="font-size:20px;color:#7a8a9a;flex-shrink:0">→</div>
+          <div style="text-align:center;flex:1;background:${seGain!==null&&seGain>0?'#f0f9f3':'#f8f9fb'};border-radius:10px;padding:12px;border:${seGain!==null&&seGain>0?'2px solid #2D8544':'2px solid transparent'}">
+            <div style="font-size:24px;font-weight:800;color:${band.col}">${sePost}%</div>
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#7a8a9a;margin-top:3px">Now</div>
+          </div>
+        </div>
+        <p style="font-size:12px;color:#3a4a5a;margin-bottom:14px">${seGain!==null&&seGain>0?`Self-efficacy grew by <b>${seGain} points</b> — confidence has built through the training.`:seGain===0?`Confidence is consistent at <b>${sePost}%</b>.`:`Current confidence: <b>${sePost}%</b>.`}</p>
+        `:''}
+        <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#7a8a9a;margin-bottom:8px">Confidence by Sales Stage</p>
+        ${Object.entries(se_scores.stages).filter(([,v])=>v!==null).map(([stg,sc])=>{
+          const col=seStageColors[stg]||'#7a8a9a';
+          const lbl=seStageLabels[stg]||stg;
+          return `<div class="fbar-row">
+            <span class="fbar-lbl" style="color:${col}">${lbl}</span>
+            <div class="fbar-track"><div class="fbar-fill" style="width:${sc}%;background:${col}"></div></div>
+            <span class="fbar-pct">${sc}%</span>
+          </div>`;
+        }).join('')}
+        <p style="font-size:11px;color:#9aabb8;margin-top:8px">Sales Self-Efficacy captures belief in one's capability to perform key selling tasks (10 items, 5-point scale, normalised to 0–100). Each stage bar is the average of 2 items mapped to that stage of the sales process.</p>
+        `;
+      })()}
+    </div>
+
+    <!-- §4 Sales Process Mastery -->
+    <div class="report-card">
+      <h3>🎯 Sales Process Mastery</h3>
+      ${S.group==='game' ? `
+        ${STAGES.map(stg=>{
+          const st=stageStats(stg);
+          const col=STAGE_COLORS[stg];
+          const acc=st?st.acc:null;
+          return `<div class="fbar-row">
+            <span class="fbar-lbl" style="color:${col}">${STAGE_LABELS[stg]}</span>
+            <div class="fbar-track"><div class="fbar-fill" style="width:${acc??0}%;background:${col}"></div></div>
+            <span class="fbar-pct">${acc!==null?acc+'%':'—'}</span>
+          </div>
+          ${st&&st.topConfuse?`<div style="margin:-6px 0 8px 104px"><span class="confusion-chip" style="background:${STAGE_COLORS[st.topConfuse]}18;color:${STAGE_COLORS[st.topConfuse]}">confused with ${STAGE_LABELS[st.topConfuse]}</span></div>`:''}`;
+        }).join('')}
+        <p style="font-size:11px;color:#9aabb8;margin-top:8px">Current accuracy per funnel stage across 10 scenario cards. "Confused with" shows the most common misclassification.</p>
+      ` : `
+        ${[...ctrlQzr,...scnr].length ? STAGES.map(stg=>{
+          const qItems=ctrlQzr.filter(r=>r.stage===stg);
+          const sItems=scnr.filter(r=>r.stage===stg);
+          const all=[...qItems,...sItems];
+          if(!all.length) return '';
+          const acc=Math.round(all.filter(r=>r.ok).length/all.length*100);
+          const col=STAGE_COLORS[stg];
+          return `<div class="fbar-row">
+            <span class="fbar-lbl" style="color:${col}">${STAGE_LABELS[stg]}</span>
+            <div class="fbar-track"><div class="fbar-fill" style="width:${acc}%;background:${col}"></div></div>
+            <span class="fbar-pct">${acc}%</span>
+          </div>`;
+        }).join('') : '<p style="font-size:13px;color:#9aabb8">No item-level data available.</p>'}
+        <p style="font-size:11px;color:#9aabb8;margin-top:8px">Current accuracy across 5 knowledge items and 5 scenario tasks, stage-tagged for comparable analysis.</p>
+      `}
+    </div>
+
+    <!-- §4 Situational Selling Intelligence -->
+    <div class="report-card">
+      <h3>⚡ Situational Selling Intelligence</h3>
+      ${S.group==='game' && p2l.length ? `
+        <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+          ${[
+            {lbl:'Win Rate',       val:p2winRate+'%',  col:'#2D8544'},
+            {lbl:'Stage Alignment',val:p2matchRate+'%',col:'#2E86AB'},
+            {lbl:'Avg Power Margin (W)',val:avgWinMargin!==null?(avgWinMargin>=0?'+':'')+avgWinMargin:'—',col:'#E8890C'},
+          ].map(({lbl,val,col})=>`<div class="stat-pill"><div class="sp-val" style="color:${col}">${val}</div><div class="sp-lbl">${lbl}</div></div>`).join('')}
+        </div>
+        <div>
+          <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#7a8a9a;margin-bottom:6px">Round-by-round</p>
+          <div class="round-strip">
+            ${p2l.map((l,i)=>`<div class="rnd-dot" style="background:${l.win?'#2D8544':'#c62828'}" title="Rnd ${i+1}: ${l.win?'Win':'Loss'} (${l.tp} vs ${l.cp})">${l.win?'✓':'✗'}</div>`).join('')}
+          </div>
+        </div>
+        <p style="font-size:11px;color:#9aabb8;margin-top:10px">Stage Alignment = rounds where the action card stage matched the event stage (strategic fit, earns +2 bonus). Power Margin = total power minus challenge power on wins.</p>
+      ` : S.group==='control' && scnr.length ? `
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <div class="stat-pill"><div class="sp-val" style="color:${scnRate>=60?'#2D8544':'#c62828'}">${scnRate}%</div><div class="sp-lbl">Scenario Accuracy</div></div>
+          <div class="stat-pill"><div class="sp-val" style="color:#1a3a5c">${scnr.length}/5</div><div class="sp-lbl">Completed</div></div>
+        </div>
+        <div class="round-strip">
+          ${scnr.sort((a,b)=>a.n-b.n).map(r=>`<div class="rnd-dot" style="background:${r.ok?'#2D8544':'#c62828'}" title="Scn ${r.n} (${r.stage})">${r.ok?'✓':'✗'}</div>`).join('')}
+        </div>
+        <p style="font-size:11px;color:#9aabb8;margin-top:10px">Assessed via 5 scenario judgment tasks — each presents a selling situation and asks the participant to identify the more effective response.</p>
+      ` : '<p style="font-size:13px;color:#9aabb8">No situational data recorded.</p>'}
+    </div>
+
+    <!-- §5 Other Outcomes -->
+    <div class="report-card">
+      <h3>📈 Other Post-training Outcomes</h3>
+      ${(()=>{
+        const cl=S.post_cl||{}, eng=S.post_eng||{}, ti=S.post_ti||{};
+        const avg=obj=>{const v=Object.values(obj).filter(x=>typeof x==='number');return v.length?Math.round(v.reduce((s,x)=>s+x,0)/v.length*10)/10:null;};
+        const clAvg=avg(cl), engAvg=avg(eng), tiAvg=avg(ti);
+        if(clAvg===null&&engAvg===null&&tiAvg===null) return '<p style="font-size:13px;color:#9aabb8">Post-test data not yet recorded.</p>';
+        return [
+          {lbl:'Cognitive Load',val:clAvg!==null?clAvg+'/7':null,col:'#E8890C',note:'Lower is better — high load may indicate training difficulty'},
+          {lbl:'Engagement',val:engAvg!==null?engAvg+'/5':null,col:'#2E86AB',note:'Higher is better — reflects effort, interest and reflection'},
+          {lbl:'Transfer Intention',val:tiAvg!==null?tiAvg+'/5':null,col:'#7B4FA0',note:'Higher is better — intent to apply skills on the job'},
+        ].filter(d=>d.val!==null).map(({lbl,val,col,note})=>`
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+            <div style="text-align:center;background:#f8f9fb;border-radius:8px;padding:8px 12px;min-width:64px">
+              <div style="font-size:20px;font-weight:800;color:${col}">${val}</div>
+            </div>
+            <div>
+              <div style="font-size:13px;font-weight:700;color:#1a3a5c">${lbl}</div>
+              <div style="font-size:11px;color:#7a8a9a">${note}</div>
+            </div>
+          </div>`).join('');
+      })()}
+    </div>
+
+    <!-- §6 Hiring Manager Guide -->
+    <div class="report-card">
+      <h3>💼 Hiring Manager Interpretation Guide</h3>
+      <details style="margin-bottom:14px">
+        <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#1a3a5c;padding:8px 0">About ADAPTS-SV ▾</summary>
+        <div style="font-size:13px;line-height:1.8;color:#2a3a4a;padding-top:8px">
+          <p style="margin-bottom:10px">ADAPTS-SV (Shortened Version) is a validated 5-item measure of adaptive selling behaviour, developed by Robinson, Marshall, Moncrief &amp; Lassk (2002) as a psychometrically improved short form of the original 16-item ADAPTS scale (Spiro &amp; Weitz, 1990). It loads on a single factor (α = .84) representing the tendency to vary one's selling approach based on situational cues.</p>
+          <p style="margin-bottom:10px">ADAPTS-SV is positively correlated with sales experience (r = .12, p&lt;.01) and performance (r = .33, p&lt;.01), making it a useful screen for candidates likely to succeed in complex or consultative selling roles.</p>
+          <p><b>Score interpretation:</b> High (≥70%) — strong adaptive repertoire; Moderate (45–69%) — developing flexibility; Developing (&lt;45%) — fixed-approach tendency, benefits from structured coaching.</p>
+        </div>
+      </details>
+
+      ${(()=>{
+        const adaptBand=adaptsvBand(postScore);
+        const seBandRes=seBand(sePost);
+        const adaptProbes=[
+          {q:'Describe a time you changed your sales approach mid-conversation because it wasn\'t working. What triggered the shift and what did you do differently?'},
+          {q:'How do you decide which selling approach to use with a new prospect you\'ve never met before?'},
+          {q:'Tell me about two customers who seem similar on paper but required very different approaches from you. What was different?'},
+        ];
+        const seProbes=[
+          {q:'Walk me through how you typically prepare before a first call with a prospect you\'ve never spoken to.'},
+          {q:'Tell me about a deal where you had to overcome a difficult objection. How did you feel going into that conversation and what did you do?'},
+          {q:'What part of the sales process do you find most challenging, and how are you working to improve it?'},
+        ];
+        const adaptLow=postScore!==null&&postScore<45;
+        const seLow=sePost!==null&&sePost<45;
+        if(!adaptLow&&!seLow){
+          return `<div style="background:#f0f9f3;border-radius:10px;padding:12px;border:1px solid #2D854440">
+            <p style="font-size:13px;color:#2D8544;font-weight:600;margin:0">✅ Both ADAPTS-SV (${postScore??'—'}%) and Self-Efficacy (${sePost??'—'}%) are at or above moderate threshold. Standard probes apply during structured interview.</p>
+          </div>`;
+        }
+        return `
+          ${adaptLow?`
+          <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#c62828;margin:10px 0 8px">ADAPTS-SV below threshold — adaptive selling probes</p>
+          ${adaptProbes.map(({q})=>`<div class="probe-card"><p>"${q}"</p></div>`).join('')}`:''}
+          ${seLow?`
+          <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#c62828;margin:10px 0 8px">Self-Efficacy below threshold — confidence probes</p>
+          ${seProbes.map(({q})=>`<div class="probe-card"><p>"${q}"</p></div>`).join('')}`:''}
+        `;
+      })()}
+
+      <p style="font-size:11px;color:#9aabb8;margin-top:14px">This report is one data point in a holistic assessment and should be triangulated with work samples, structured interviews, and reference checks before hiring decisions.</p>
+      <button class="btn btn-primary no-print" onclick="window.print()" style="margin-top:14px;width:100%;padding:12px;border-radius:8px;font-size:14px;font-weight:700;border:none;cursor:pointer">🖨 Print / Save as PDF</button>
     </div>
   </div>
 
-  <!-- TAB: SHARE PERSONAL -->
+  <!-- ══ TAB: SHARE PERSONAL ════════════════════════════════ -->
   <div id="view_share_personal" style="display:none;max-width:480px;margin:0 auto" class="no-print">
     <div class="panel" style="text-align:left;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1)">
       <h3>${t('share_btn')}</h3>
       <p style="font-size:14px;color:var(--fg-dim);margin-bottom:20px;line-height:1.6">${t('share_personal_txt')}</p>
-      
       <div style="display:flex;gap:8px;margin-bottom:12px">
         <input type="text" id="share_url_personal" readonly style="flex:1;padding:8px 12px;border-radius:6px;border:none;background:rgba(255,255,255,0.08);color:#fff" onclick="this.select()">
         <button class="btn btn-g" onclick="copyGenericLink()" id="btn_copy_generic" style="padding:10px 16px;min-width:110px">${t('copy_link')}</button>
       </div>
       <div style="display:flex;gap:8px;margin-bottom:24px">
-         <button class="btn" style="background:#25D366;color:#fff;flex:1;border:none;padding:10px;border-radius:6px;cursor:pointer;font-weight:600" onclick="shareWAGeneric()">${t('share_wa')}</button>
-         <button class="btn" style="background:#00B900;color:#fff;flex:1;border:none;padding:10px;border-radius:6px;cursor:pointer;font-weight:600" onclick="shareLineGeneric()">${t('share_line')}</button>
+        <button class="btn" style="background:#25D366;color:#fff;flex:1;border:none;padding:10px;border-radius:6px;cursor:pointer;font-weight:600" onclick="shareWAGeneric()">${t('share_wa')}</button>
+        <button class="btn" style="background:#00B900;color:#fff;flex:1;border:none;padding:10px;border-radius:6px;cursor:pointer;font-weight:600" onclick="shareLineGeneric()">${t('share_line')}</button>
       </div>
       <div style="text-align:center;background:rgba(0,0,0,0.2);padding:16px;border-radius:8px">
         <p style="font-size:12px;color:var(--fg-dim);margin-bottom:8px;text-transform:uppercase">${t('scan_qr')}</p>
@@ -108,33 +395,32 @@ function render() {
     </div>
   </div>
 
-  <!-- TAB: SHARE MANAGER -->
+  <!-- ══ TAB: SHARE MANAGER ═════════════════════════════════ -->
   <div id="view_share_manager" style="display:none;max-width:480px;margin:0 auto" class="no-print">
     <div class="panel" style="text-align:left;background:rgba(21,120,154,0.1);border:1px solid var(--secondary)">
       <h3>${t('manager_btn')}</h3>
       <p style="font-size:14px;color:var(--fg-dim);margin-bottom:16px;line-height:1.6">${t('share_mgr_txt')}</p>
       <div style="display:flex;gap:8px;margin-bottom:16px">
-        <input type="text" id="mgr_company" placeholder="${t('lbl_company')}" style="flex:1;padding:10px 12px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.2);color:#fff">
-        <input type="text" id="mgr_email" placeholder="${t('lbl_email')}" style="flex:1;padding:10px 12px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.2);color:#fff">
+        <input type="text" id="mgr_company" placeholder="${t('lbl_company')}" style="flex:1;padding:10px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.2);color:#fff">
+        <input type="text" id="mgr_email"   placeholder="${t('lbl_email')}"   style="flex:1;padding:10px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.2);color:#fff">
       </div>
       <button class="btn btn-g btn-full" onclick="generateShare()" style="padding:12px;font-size:15px;border-radius:6px">${t('btn_generate')}</button>
-      
-      <div id="share_box" style="display:none;margin-top:24px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.1)">
+      <div id="share_box" style="display:none;margin-top:24px;padding-top:24px;border-top:1px solid rgba(255,255,255,.1)">
         <p style="font-size:13px;color:var(--sec-text);margin-bottom:16px;text-align:center">${t('link_generated_msg')}</p>
-        <div style="background:rgba(21,120,154,0.2);padding:12px;border-radius:6px;margin-bottom:16px;text-align:center;border:1px solid var(--secondary)">
+        <div style="background:rgba(21,120,154,.2);padding:12px;border-radius:6px;margin-bottom:16px;text-align:center;border:1px solid var(--secondary)">
           <p style="font-size:13px;color:#fff;margin-bottom:8px"><b>Your Live Team Dashboard:</b></p>
           <a id="dashboard_url" href="#" target="_blank" style="color:var(--sec-text);font-size:12px;word-break:break-all;text-decoration:none"></a>
-          <p style="font-size:11px;color:var(--fg-dim);margin-top:8px">Bookmark this URL to watch your team's aggregated metrics as they complete the training!</p>
+          <p style="font-size:11px;color:var(--fg-dim);margin-top:8px">Bookmark this URL to watch your team's aggregated metrics as they complete the training.</p>
         </div>
         <div style="display:flex;gap:8px;margin-bottom:12px">
-          <input type="text" id="share_url" readonly style="flex:1;padding:8px 12px;border-radius:6px;border:none;background:rgba(255,255,255,0.08);color:#fff" onclick="this.select()">
+          <input type="text" id="share_url" readonly style="flex:1;padding:8px 12px;border-radius:6px;border:none;background:rgba(255,255,255,.08);color:#fff" onclick="this.select()">
           <button class="btn btn-g" onclick="copyShareLink()" id="btn_copy" style="padding:10px 16px;min-width:110px">${t('copy_link')}</button>
         </div>
         <div style="display:flex;gap:8px;margin-bottom:24px">
-           <button class="btn" style="background:#25D366;color:#fff;flex:1;border:none;padding:10px;border-radius:6px;cursor:pointer;font-weight:600" onclick="shareWA()">${t('share_wa')}</button>
-           <button class="btn" style="background:#00B900;color:#fff;flex:1;border:none;padding:10px;border-radius:6px;cursor:pointer;font-weight:600" onclick="shareLine()">${t('share_line')}</button>
+          <button class="btn" style="background:#25D366;color:#fff;flex:1;border:none;padding:10px;border-radius:6px;cursor:pointer;font-weight:600" onclick="shareWA()">${t('share_wa')}</button>
+          <button class="btn" style="background:#00B900;color:#fff;flex:1;border:none;padding:10px;border-radius:6px;cursor:pointer;font-weight:600" onclick="shareLine()">${t('share_line')}</button>
         </div>
-        <div style="text-align:center;background:rgba(0,0,0,0.2);padding:16px;border-radius:8px">
+        <div style="text-align:center;background:rgba(0,0,0,.2);padding:16px;border-radius:8px">
           <p style="font-size:12px;color:var(--fg-dim);margin-bottom:8px;text-transform:uppercase">${t('scan_track_qr')}</p>
           <img id="qr_code" src="" alt="QR Code" style="background:#fff;padding:8px;border-radius:8px;width:140px;height:140px;display:inline-block">
         </div>
@@ -143,82 +429,51 @@ function render() {
   </div>
   `;
 
-  // Init generic generic URL
-  setTimeout(() => {
-    const base = window.location.origin + window.location.pathname.replace('thankyou.html', '') + 'index.html';
-    const genericInput = document.getElementById('share_url_personal');
-    if(genericInput) genericInput.value = base;
-    const genericQR = document.getElementById('qr_generic');
-    if(genericQR) genericQR.src = 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + encodeURIComponent(base);
-  }, 100);
+  // Init share URL + QR
+  setTimeout(()=>{
+    const base=window.location.origin+window.location.pathname.replace('thankyou.html','')+'index.html';
+    const gi=document.getElementById('share_url_personal');
+    if(gi){gi.value=base;}
+    const gq=document.getElementById('qr_generic');
+    if(gq) gq.src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(base);
+  },100);
 }
 
-function switchTab(tab) {
-  document.getElementById('view_report').style.display = 'none';
-  document.getElementById('view_share_personal').style.display = 'none';
-  document.getElementById('view_share_manager').style.display = 'none';
-  document.getElementById('tab_report').classList.remove('active');
-  document.getElementById('tab_share_personal').classList.remove('active');
-  document.getElementById('tab_share_manager').classList.remove('active');
-  
-  document.getElementById('view_' + tab).style.display = 'block';
-  document.getElementById('tab_' + tab).classList.add('active');
-}
-
-let currentShareUrl = '';
-
-function generateShare() {
-  const c = document.getElementById('mgr_company').value.trim();
-  const e = document.getElementById('mgr_email').value.trim();
-  if(!c || !e) return alert(t('complete_all'));
-  
-  const base = window.location.origin + window.location.pathname.replace('thankyou.html', '') + 'index.html';
-  currentShareUrl = base + '?company=' + encodeURIComponent(c) + '&manager=' + encodeURIComponent(e);
-  
-  document.getElementById('share_url').value = currentShareUrl;
-  document.getElementById('qr_code').src = 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + encodeURIComponent(currentShareUrl);
-  
-  const dash = window.location.origin + window.location.pathname.replace('thankyou.html', '') + 'team.php?c=' + encodeURIComponent(c) + '&m=' + encodeURIComponent(e);
-  document.getElementById('dashboard_url').href = dash;
-  document.getElementById('dashboard_url').innerText = dash;
-  
-  document.getElementById('share_box').style.display = 'block';
-  
-  // Log event
-  log('manager_link_created', { ref_company: c, ref_manager: e, url: currentShareUrl });
-}
-
-function copyShareLink() {
-  navigator.clipboard.writeText(currentShareUrl).then(() => {
-    const btn = document.getElementById('btn_copy');
-    const old = btn.innerText;
-    btn.innerText = t('link_copied');
-    setTimeout(() => btn.innerText = old, 2000);
+function switchTab(tab){
+  ['report','share_personal','share_manager'].forEach(id=>{
+    document.getElementById('view_'+id).style.display='none';
+    document.getElementById('tab_'+id).classList.remove('active');
   });
-}
-function copyGenericLink() {
-  const base = window.location.origin + window.location.pathname.replace('thankyou.html', '') + 'index.html';
-  navigator.clipboard.writeText(base).then(() => {
-    const btn = document.getElementById('btn_copy_generic');
-    const old = btn.innerText;
-    btn.innerText = t('link_copied');
-    setTimeout(() => btn.innerText = old, 2000);
-  });
+  document.getElementById('view_'+tab).style.display='block';
+  document.getElementById('tab_'+tab).classList.add('active');
 }
 
-function shareWA() { window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(t('consent_title') + '\\n' + currentShareUrl), '_blank'); }
-function shareWAGeneric() { 
-  const base = window.location.origin + window.location.pathname.replace('thankyou.html', '') + 'index.html';
-  window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(t('consent_title') + '\\n' + base), '_blank'); 
+let currentShareUrl='';
+function generateShare(){
+  const c=document.getElementById('mgr_company').value.trim();
+  const e=document.getElementById('mgr_email').value.trim();
+  if(!c||!e)return alert(t('complete_all'));
+  const base=window.location.origin+window.location.pathname.replace('thankyou.html','')+'index.html';
+  currentShareUrl=base+'?company='+encodeURIComponent(c)+'&manager='+encodeURIComponent(e);
+  document.getElementById('share_url').value=currentShareUrl;
+  document.getElementById('qr_code').src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(currentShareUrl);
+  const dash=window.location.origin+window.location.pathname.replace('thankyou.html','')+'team.php?c='+encodeURIComponent(c)+'&m='+encodeURIComponent(e);
+  document.getElementById('dashboard_url').href=dash;
+  document.getElementById('dashboard_url').innerText=dash;
+  document.getElementById('share_box').style.display='block';
+  log('manager_link_created',{ref_company:c,ref_manager:e,url:currentShareUrl});
 }
-function shareLine() { window.open('https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(currentShareUrl) + '&text=' + encodeURIComponent(t('consent_title')), '_blank'); }
-function shareLineGeneric() { 
-  const base = window.location.origin + window.location.pathname.replace('thankyou.html', '') + 'index.html';
-  window.open('https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(base) + '&text=' + encodeURIComponent(t('consent_title')), '_blank'); 
+function copyShareLink(){navigator.clipboard.writeText(currentShareUrl).then(()=>{const b=document.getElementById('btn_copy');const o=b.innerText;b.innerText=t('link_copied');setTimeout(()=>b.innerText=o,2000);});}
+function copyGenericLink(){
+  const base=window.location.origin+window.location.pathname.replace('thankyou.html','')+'index.html';
+  navigator.clipboard.writeText(base).then(()=>{const b=document.getElementById('btn_copy_generic');const o=b.innerText;b.innerText=t('link_copied');setTimeout(()=>b.innerText=o,2000);});
 }
+function shareWA(){window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(t('consent_title')+'\n'+currentShareUrl),'_blank');}
+function shareWAGeneric(){const base=window.location.origin+window.location.pathname.replace('thankyou.html','')+'index.html';window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(t('consent_title')+'\n'+base),'_blank');}
+function shareLine(){window.open('https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(currentShareUrl)+'&text='+encodeURIComponent(t('consent_title')),'_blank');}
+function shareLineGeneric(){const base=window.location.origin+window.location.pathname.replace('thankyou.html','')+'index.html';window.open('https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(base)+'&text='+encodeURIComponent(t('consent_title')),'_blank');}
 
 render();
 </script>
-
 </body>
 </html>

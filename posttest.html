@@ -38,8 +38,8 @@ const $=document.getElementById('app');
 
 // Build all instrument arrays once at load (page reloads on lang change)
 const clItems = CL_ITEMS(), engItems = ENG_ITEMS(), tiItems = TI_ITEMS();
-const seItems = SE_ITEMS(), compItems = COMP_ITEMS();
-const l5 = L5(), l7 = L7();
+const seItems = SE_ITEMS(), adaptsvItems = ADAPTS_SV_ITEMS();
+const l5 = L5(), l7 = L7(), l7a = L7A();
 
 // Build queue: CL(4) + Eng(6) + TI(3) + SE(10) + Comp(7) = 30
 const Q = [];
@@ -77,12 +77,12 @@ seItems.forEach((item,i) => Q.push({
   text:item, scale:l5, total:seItems.length, idx:i
 }));
 
-Q.push({type:'intro', section:'Competency (Post)', icon:'📝',
-  title:t('comp_post_title'),
-  desc:t('comp_subtitle')});
-compItems.forEach((item,i) => Q.push({
-  type:'mcq', section:'Competency (Post)', key:`pc_${i+1}`,
-  text:item.q, opts:item.opts, ans:item.ans, total:compItems.length, idx:i
+Q.push({type:'intro', section:'Adaptive Selling (Post)', icon:'🔄',
+  title:t('adapts_sv_post_title'),
+  desc:t('adapts_sv_sub')});
+adaptsvItems.forEach((item,i) => Q.push({
+  type:'likert', section:'Adaptive Selling (Post)', key:`pas_${i+1}`,
+  text:item, scale:l7a, total:adaptsvItems.length, idx:i
 }));
 
 let qi = 0;
@@ -195,35 +195,31 @@ window.goNext = function() {
 };
 
 function submit() {
-  const cl={}, eng={}, ti={}, se={}, comp={};
+  const cl={}, eng={}, ti={}, se={}, adapts={};
   for (const [k,v] of Object.entries(answers)) {
-    if (k.startsWith('cl_')) cl[k] = v;
-    else if (k.startsWith('eng_')) eng[k] = v;
-    else if (k.startsWith('ti_')) ti[k] = v;
-    else if (k.startsWith('pose_')) se[k] = v;
-    else if (k.startsWith('pc_')) {
-      const idx = parseInt(k.split('_')[1]) - 1;
-      comp[k] = v;
-      comp[k + '_ok'] = v === compItems[idx].ans;
-    }
+    if (k.startsWith('cl_'))   cl[k]    = v;
+    else if (k.startsWith('eng_'))  eng[k]   = v;
+    else if (k.startsWith('ti_'))   ti[k]    = v;
+    else if (k.startsWith('pose_')) se[k]    = v;
+    else if (k.startsWith('pas_'))  adapts[k]= v;
   }
 
-  S.post_cl = cl;
-  S.post_eng = eng;
-  S.post_ti = ti;
-  S.post_se = se;
-  S.post_comp = comp;
+  S.post_cl     = cl;
+  S.post_eng    = eng;
+  S.post_ti     = ti;
+  S.post_se     = se;
+  S.post_adapts = adapts;
 
   log('post_cognitive_load', cl);
   log('post_engagement', eng);
   log('post_transfer', ti);
   log('post_self_efficacy', se);
-  log('post_competency', comp);
+  log('post_adapts_sv', adapts);
   log('study_complete', {
     totalSec: Math.round((Date.now() - S.startTime) / 1000),
     group: S.group,
     pre_se: S.pre_se, post_se: se,
-    pre_comp: S.pre_comp, post_comp: comp,
+    pre_adapts: S.pre_adapts, post_adapts: adapts,
     post_cl: cl, post_eng: eng, post_ti: ti,
     p1_results: S.p1_results, p1_tokens: S.p1_tokens,
     p2_log: S.p2_log, p2_converted: S.p2_converted,

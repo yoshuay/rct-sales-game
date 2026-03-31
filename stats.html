@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Research Dashboard — Sales Game RCT</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0f1923;color:#e8f0f8;min-height:100vh;padding:24px 16px}
+h1{font-size:20px;font-weight:800;color:#e8f0f8;margin-bottom:4px}
+.sub{font-size:13px;color:#6a8098;margin-bottom:24px}
+/* layout */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
+/* cards */
+.card{background:#162030;border-radius:14px;padding:18px 20px;border:1px solid rgba(255,255,255,.07)}
+.card h2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:#6a8098;margin-bottom:14px}
+/* stat tiles */
+.tile{background:#1c2b3a;border-radius:10px;padding:14px;text-align:center}
+.tile .val{font-size:28px;font-weight:800;color:#e8f0f8;line-height:1}
+.tile .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#6a8098;margin-top:4px}
+/* group compare bar */
+.cmp-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.cmp-lbl{font-size:11px;font-weight:700;color:#e8f0f8;width:72px;flex-shrink:0}
+.cmp-bar-wrap{flex:1;position:relative;height:18px;background:#1c2b3a;border-radius:4px;overflow:hidden}
+.cmp-bar{height:100%;border-radius:4px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.cmp-val{font-size:11px;font-weight:700;width:40px;text-align:right;flex-shrink:0}
+/* section divider inside card */
+.sec-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#4a6070;margin:12px 0 6px;border-top:1px solid rgba(255,255,255,.06);padding-top:10px}
+.sec-lbl:first-child{border-top:none;padding-top:0;margin-top:0}
+/* table */
+.dt{width:100%;border-collapse:collapse;font-size:12px}
+.dt th{text-align:left;padding:8px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#6a8098;border-bottom:1px solid rgba(255,255,255,.08)}
+.dt td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.05);color:#c8d8e8}
+.dt tr:hover td{background:rgba(255,255,255,.03)}
+.badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700}
+/* controls */
+.ctrl-bar{display:flex;gap:10px;align-items:center;margin-bottom:20px;flex-wrap:wrap}
+.ctrl-bar input{background:#1c2b3a;border:1px solid rgba(255,255,255,.12);color:#e8f0f8;padding:8px 12px;border-radius:8px;font-size:13px;flex:1;min-width:180px}
+.btn{background:#1a5a9c;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+.btn:hover{filter:brightness(1.1)}
+.btn-sm{padding:5px 12px;font-size:11px}
+.btn-danger{background:#5c1a1a}
+.btn-success{background:#1a5c2a}
+/* equiv & effect panel */
+.equiv-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.equiv-lbl{font-size:11px;color:#8aa0b4;width:90px;flex-shrink:0}
+.equiv-pair{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+.equiv-chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:8px;background:#1c2b3a}
+.delta-chip{font-size:11px;padding:3px 8px;border-radius:6px;font-weight:700}
+/* effect size bar */
+.es-row{margin-bottom:14px}
+.es-d{font-size:22px;font-weight:800;margin-bottom:2px}
+.es-bar-track{height:8px;background:#1c2b3a;border-radius:4px;margin:4px 0;overflow:hidden}
+.es-bar-fill{height:100%;border-radius:4px;transition:width .6s}
+/* training exp */
+.te-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.te-lbl{font-size:12px;color:#c8d8e8;width:110px;flex-shrink:0;font-weight:600}
+.te-chips{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+.te-chip{background:#1c2b3a;border-radius:8px;padding:5px 12px;text-align:center;min-width:70px}
+.te-chip .v{font-size:16px;font-weight:800}
+.te-chip .g{font-size:10px;color:#6a8098;margin-top:1px}
+/* heat */
+.heat-cell{width:32px;height:22px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+/* no data */
+.empty{text-align:center;padding:40px;color:#6a8098;font-size:14px}
+/* footnote */
+.fn{font-size:10px;color:#4a6070;margin-top:10px;line-height:1.5}
+</style>
+</head>
+<body>
+<div style="max-width:1100px;margin:0 auto">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:6px">
+    <div>
+      <h1>📊 RCT Research Dashboard</h1>
+      <p class="sub">Sales Game × Control — ADAPTS-SV &amp; Self-Efficacy Analysis | Data loaded from localStorage / session exports</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-sm" onclick="loadDemo()">Load Demo Data</button>
+      <button class="btn btn-sm btn-success" onclick="importJSON()">Import JSON</button>
+      <button class="btn btn-sm btn-danger" onclick="clearData()">Clear</button>
+      <button class="btn btn-sm" onclick="exportCSV()">Export CSV</button>
+    </div>
+  </div>
+
+  <div class="ctrl-bar">
+    <input type="text" id="searchBox" placeholder="Filter by PID, group, company..." oninput="renderAll()">
+    <select id="groupFilter" onchange="renderAll()" style="background:#1c2b3a;border:1px solid rgba(255,255,255,.12);color:#e8f0f8;padding:8px 12px;border-radius:8px;font-size:13px">
+      <option value="">All groups</option>
+      <option value="game">Game</option>
+      <option value="control">Control</option>
+    </select>
+  </div>
+
+  <!-- row 1: participant counts -->
+  <div class="grid3" id="tiles_n"></div>
+
+  <!-- row 2: primary outcome tiles -->
+  <div class="grid3" id="tiles_adapts"></div>
+
+  <!-- row 3: secondary outcome tiles -->
+  <div class="grid3" id="tiles_se"></div>
+
+  <!-- group comparison + score distribution -->
+  <div class="grid2">
+    <div class="card" id="groupCompare"><h2>Outcomes — Group Comparison</h2><div class="empty">No data</div></div>
+    <div class="card" id="scoreDist"><h2>Score Distribution (Post-training)</h2><div class="empty">No data</div></div>
+  </div>
+
+  <!-- pre-test equivalence + effect sizes -->
+  <div class="grid2">
+    <div class="card" id="preEquiv"><h2>Pre-test Equivalence Check</h2><div class="empty">No data</div></div>
+    <div class="card" id="effectSizes"><h2>Effect Sizes — Cohen's d (Game vs Control)</h2><div class="empty">No data</div></div>
+  </div>
+
+  <!-- training experience quality -->
+  <div class="card" style="margin-bottom:16px" id="trainingExp"><h2>Training Experience Quality</h2><div class="empty">No data</div></div>
+
+  <!-- funnel heatmap -->
+  <div class="card" style="margin-bottom:16px" id="funnelHeat"><h2>Funnel Stage Performance Heatmap</h2><div class="empty">No data</div></div>
+
+  <!-- participant table -->
+  <div class="card" id="tableCard">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <h2 style="margin:0">Participant Table</h2>
+      <span id="rowCount" style="font-size:11px;color:#6a8098"></span>
+    </div>
+    <div style="overflow-x:auto" id="tableWrap"><div class="empty">No data</div></div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept=".json" style="display:none" onchange="handleFile(event)">
+
+<script src="js/translations.js"></script>
+<script src="js/shared.js"></script>
+<script>
+// ── Data store ─────────────────────────────────────────────
+let records = [];
+
+const STAGES=['prospecting','preapproach','needs','presentation','objections','closing','followup'];
+const STAGE_LABELS={prospecting:'Prospect',preapproach:'Pre-app',needs:'Needs',presentation:'Present',objections:'Objects',closing:'Close',followup:'Follow-up'};
+const STAGE_COLS={prospecting:'#2E86AB',preapproach:'#7B4FA0',needs:'#E8890C',presentation:'#C73E1D',objections:'#8B3A62',closing:'#2D8544',followup:'#4A5899'};
+
+// ── Helpers ────────────────────────────────────────────────
+function cohensD(groupA, groupB) {
+  if (groupA.length < 2 || groupB.length < 2) return null;
+  const meanA = groupA.reduce((s,v)=>s+v,0) / groupA.length;
+  const meanB = groupB.reduce((s,v)=>s+v,0) / groupB.length;
+  const varA  = groupA.reduce((s,v)=>s+(v-meanA)**2,0) / (groupA.length-1);
+  const varB  = groupB.reduce((s,v)=>s+(v-meanB)**2,0) / (groupB.length-1);
+  const pooled = Math.sqrt(((groupA.length-1)*varA + (groupB.length-1)*varB) / (groupA.length+groupB.length-2));
+  if (pooled===0) return meanA===meanB ? 0 : null; // identical values; d=0 when means also equal
+  return (meanA-meanB) / pooled;
+}
+
+function meanVals(arr) {
+  const v=arr.filter(x=>x!==null&&x!==undefined&&typeof x==='number');
+  return v.length ? v.reduce((s,x)=>s+x,0)/v.length : null;
+}
+
+function objAvg(records, key) {
+  const vals = records.flatMap(d => Object.values(d[key]||{}).filter(v=>typeof v==='number'));
+  return vals.length ? Math.round(vals.reduce((s,v)=>s+v,0)/vals.length*10)/10 : null;
+}
+
+function scoreCol(v) {
+  return v===null?'#6a8098':v>=70?'#4ade80':v>=45?'#fbbf24':'#f87171';
+}
+
+// ── Filtering ──────────────────────────────────────────────
+function filtered() {
+  const q=(document.getElementById('searchBox')?.value||'').toLowerCase();
+  const g=(document.getElementById('groupFilter')?.value||'');
+  return records.filter(r=>{
+    if(g && r.group!==g) return false;
+    if(q && !JSON.stringify(r).toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+// ── Render all ────────────────────────────────────────────
+function renderAll() {
+  const data = filtered().map(r=>({
+    ...r,
+    _adapts: computeADAPTS_SV(r),
+    _se:     computeSE(r),
+  }));
+  renderTiles(data);
+  renderGroupCompare(data);
+  renderDistribution(data);
+  renderPreEquivalence(data);
+  renderEffectSizes(data);
+  renderTrainingExperience(data);
+  renderHeatmap(data);
+  renderTable(data);
+}
+
+// ── Tiles ─────────────────────────────────────────────────
+function renderTiles(data) {
+  const game = data.filter(d=>d.group==='game');
+  const ctrl = data.filter(d=>d.group==='control');
+  const avg = (arr, fn) => { const v=arr.map(fn).filter(x=>x!==null); return v.length?Math.round(meanVals(v)):null; };
+
+  const fmtGain = v => v===null?'—':(v>=0?'+':'')+v+'%';
+  const fmtPct  = v => v===null?'—':v+'%';
+
+  document.getElementById('tiles_n').innerHTML=[
+    {lbl:'Total Participants',  val:data.length,  col:'#e8f0f8'},
+    {lbl:'Game Group',          val:game.length,  col:'#2E86AB'},
+    {lbl:'Control Group',       val:ctrl.length,  col:'#7B4FA0'},
+  ].map(({lbl,val,col})=>`<div class="tile"><div class="val" style="color:${col}">${val}</div><div class="lbl">${lbl}</div></div>`).join('');
+
+  const aPost_g = avg(game, d=>d._adapts.postScore);
+  const aPost_c = avg(ctrl, d=>d._adapts.postScore);
+  const aGain   = avg(data, d=>d._adapts.gain);
+  document.getElementById('tiles_adapts').innerHTML=[
+    {lbl:'Avg ADAPTS-SV Post (Game)', val:fmtPct(aPost_g),  col:'#2E86AB'},
+    {lbl:'Avg ADAPTS-SV Post (Ctrl)', val:fmtPct(aPost_c),  col:'#7B4FA0'},
+    {lbl:'Avg ADAPTS-SV Gain',        val:fmtGain(aGain),   col:'#2D8544'},
+  ].map(({lbl,val,col})=>`<div class="tile"><div class="val" style="color:${col}">${val}</div><div class="lbl">${lbl}</div></div>`).join('');
+
+  const sePost_g = avg(game, d=>d._se.postScore);
+  const sePost_c = avg(ctrl, d=>d._se.postScore);
+  const seGain   = avg(data, d=>d._se.gain);
+  document.getElementById('tiles_se').innerHTML=[
+    {lbl:'Avg SE Post (Game)', val:fmtPct(sePost_g), col:'#2E86AB'},
+    {lbl:'Avg SE Post (Ctrl)', val:fmtPct(sePost_c), col:'#7B4FA0'},
+    {lbl:'Avg SE Gain',        val:fmtGain(seGain),  col:'#E8890C'},
+  ].map(({lbl,val,col})=>`<div class="tile"><div class="val" style="color:${col}">${val}</div><div class="lbl">${lbl}</div></div>`).join('');
+}
+
+// ── Group Comparison (ADAPTS + SE) ────────────────────────
+function renderGroupCompare(data) {
+  const game = data.filter(d=>d.group==='game');
+  const ctrl = data.filter(d=>d.group==='control');
+  function mean(arr, fn) {
+    const v=arr.map(fn).filter(x=>x!==null);
+    return v.length ? Math.round(meanVals(v)) : null;
+  }
+  function cmpRows(rows) {
+    return rows.map(({key,lbl,fn,isGain})=>{
+      const g=mean(game, fn), c=mean(ctrl, fn);
+      const fmt = v => v===null?'—':(isGain&&v>=0?'+':'')+v+'%';
+      return `<div style="margin-bottom:10px">
+        <p class="sec-lbl" style="border-top:none;padding-top:0;margin:0 0 5px;font-size:10px;font-weight:700;color:#4a6070;text-transform:uppercase;letter-spacing:.8px">${lbl}</p>
+        <div class="cmp-row"><span class="cmp-lbl" style="color:#2E86AB">Game</span>
+          <div class="cmp-bar-wrap"><div class="cmp-bar" style="width:${Math.min(100,Math.max(0,(isGain?Math.abs(g||0)*2:g)||0))}%;background:#2E86AB"></div></div>
+          <span class="cmp-val" style="color:#2E86AB">${fmt(g)}</span></div>
+        <div class="cmp-row"><span class="cmp-lbl" style="color:#7B4FA0">Control</span>
+          <div class="cmp-bar-wrap"><div class="cmp-bar" style="width:${Math.min(100,Math.max(0,(isGain?Math.abs(c||0)*2:c)||0))}%;background:#7B4FA0"></div></div>
+          <span class="cmp-val" style="color:#7B4FA0">${fmt(c)}</span></div>
+      </div>`;
+    }).join('');
+  }
+
+  const adaptsCols = [
+    {lbl:'ADAPTS-SV Pre',  fn:d=>d._adapts.preScore,  isGain:false},
+    {lbl:'ADAPTS-SV Post', fn:d=>d._adapts.postScore, isGain:false},
+    {lbl:'ADAPTS-SV Gain', fn:d=>d._adapts.gain,      isGain:true},
+  ];
+  const seCols = [
+    {lbl:'Self-Efficacy Pre',  fn:d=>d._se.preScore,  isGain:false},
+    {lbl:'Self-Efficacy Post', fn:d=>d._se.postScore, isGain:false},
+    {lbl:'Self-Efficacy Gain', fn:d=>d._se.gain,      isGain:true},
+  ];
+
+  const html = `
+    <p style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#2E86AB;margin-bottom:8px">Adaptive Selling (ADAPTS-SV)</p>
+    ${cmpRows(adaptsCols)}
+    <p style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#E8890C;margin:14px 0 8px;border-top:1px solid rgba(255,255,255,.06);padding-top:12px">Sales Self-Efficacy</p>
+    ${cmpRows(seCols)}
+  `;
+  document.getElementById('groupCompare').innerHTML=`<h2>Outcomes — Group Comparison</h2>${data.length?html:'<div class="empty">No data</div>'}`;
+}
+
+// ── Score Distribution histogram ──────────────────────────
+function renderDistribution(data) {
+  if(!data.length){document.getElementById('scoreDist').innerHTML='<h2>Score Distribution (Post-training)</h2><div class="empty">No data</div>';return;}
+
+  function histogram(vals, color, label) {
+    const bins=[0,0,0,0,0];
+    vals.forEach(v=>{if(v!==null)bins[Math.min(4,Math.floor(v/20))]++;});
+    const max=Math.max(...bins,1);
+    const labels=['0–20','20–40','40–60','60–80','80–100'];
+    let h=`<p style="font-size:10px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">${label}</p>`;
+    h+='<div style="display:flex;align-items:flex-end;justify-content:space-around;height:64px;gap:4px;margin-bottom:4px">';
+    bins.forEach((v,i)=>{const ht=Math.max(3,Math.round((v/max)*64));h+=`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:10px;color:#c8d8e8;font-weight:700">${v}</span><div style="width:100%;height:${ht}px;background:${color};border-radius:3px 3px 0 0;opacity:${0.5+i*0.1}"></div></div>`;});
+    h+='</div><div style="display:flex;justify-content:space-around;gap:4px;margin-bottom:12px">';
+    labels.forEach(l=>h+=`<div style="flex:1;text-align:center;font-size:9px;color:#6a8098">${l}</div>`);
+    h+='</div>';
+    return h;
+  }
+
+  const adaptsVals = data.map(d=>d._adapts.postScore);
+  const seVals     = data.map(d=>d._se.postScore);
+  document.getElementById('scoreDist').innerHTML=`<h2>Score Distribution (Post-training)</h2>${histogram(adaptsVals,'#2E86AB','ADAPTS-SV')}${histogram(seVals,'#E8890C','Self-Efficacy')}`;
+}
+
+// ── Pre-test Equivalence ──────────────────────────────────
+function renderPreEquivalence(data) {
+  const el = document.getElementById('preEquiv');
+  const game = data.filter(d=>d.group==='game');
+  const ctrl = data.filter(d=>d.group==='control');
+  if(!game.length||!ctrl.length){el.innerHTML='<h2>Pre-test Equivalence Check</h2><div class="empty">Need both groups</div>';return;}
+
+  function groupMean(arr, fn) {
+    const v=arr.map(fn).filter(x=>x!==null);
+    return v.length ? Math.round(meanVals(v)) : null;
+  }
+
+  const rows=[
+    {lbl:'ADAPTS-SV Pre', g:groupMean(game,d=>d._adapts.preScore), c:groupMean(ctrl,d=>d._adapts.preScore)},
+    {lbl:'SE Pre',        g:groupMean(game,d=>d._se.preScore),     c:groupMean(ctrl,d=>d._se.preScore)},
+  ];
+
+  let html='';
+  rows.forEach(({lbl,g,c})=>{
+    if(g===null||c===null) return;
+    const delta=Math.abs(g-c);
+    const balanced=delta<=15;
+    const dColor=balanced?'#4ade80':'#f87171';
+    html+=`<div class="equiv-row">
+      <span class="equiv-lbl">${lbl}</span>
+      <div class="equiv-pair">
+        <span class="equiv-chip" style="color:#2E86AB">Game ${g}%</span>
+        <span class="equiv-chip" style="color:#7B4FA0">Ctrl ${c}%</span>
+        <span class="delta-chip" style="background:${dColor}20;color:${dColor}">Δ${delta}% ${balanced?'✓':'⚠'}</span>
+      </div>
+    </div>`;
+  });
+
+  html+=`<p class="fn">Groups with Δ ≤ 15% are considered approximately balanced at baseline. Larger differences may require ANCOVA covariate adjustment in the analysis.</p>`;
+  el.innerHTML=`<h2>Pre-test Equivalence Check</h2>${html||'<div class="empty">No data</div>'}`;
+}
+
+// ── Effect Sizes ──────────────────────────────────────────
+function renderEffectSizes(data) {
+  const el = document.getElementById('effectSizes');
+  const game = data.filter(d=>d.group==='game');
+  const ctrl = data.filter(d=>d.group==='control');
+  if(game.length<2||ctrl.length<2){el.innerHTML='<h2>Effect Sizes — Cohen\'s d (Game vs Control)</h2><div class="empty">Need ≥2 per group</div>';return;}
+
+  function getVals(arr, fn) { return arr.map(fn).filter(x=>x!==null); }
+
+  const metrics=[
+    {lbl:'ADAPTS-SV Gain', gVals:getVals(game,d=>d._adapts.gain), cVals:getVals(ctrl,d=>d._adapts.gain), col:'#2E86AB'},
+    {lbl:'SE Gain',        gVals:getVals(game,d=>d._se.gain),     cVals:getVals(ctrl,d=>d._se.gain),     col:'#E8890C'},
+  ];
+
+  function interp(d) {
+    const a=Math.abs(d);
+    if(a>=0.8) return {lbl:'Large',   col:'#4ade80'};
+    if(a>=0.5) return {lbl:'Medium',  col:'#4ade80'};
+    if(a>=0.2) return {lbl:'Small',   col:'#fbbf24'};
+    return                {lbl:'Negligible', col:'#f87171'};
+  }
+
+  let html='';
+  metrics.forEach(({lbl,gVals,cVals,col})=>{
+    const d=cohensD(gVals,cVals);
+    if(d===null){html+=`<div class="es-row"><p style="font-size:12px;color:#4a6070">${lbl}: insufficient data</p></div>`;return;}
+    const info=interp(d);
+    const dFmt=(d>=0?'+':'')+d.toFixed(2);
+    const barPct=Math.min(100,Math.abs(d)/1.2*100);
+    const gMean=Math.round(meanVals(gVals)), cMean=Math.round(meanVals(cVals));
+    html+=`<div class="es-row">
+      <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px">
+        <span style="font-size:12px;font-weight:700;color:#c8d8e8">${lbl}</span>
+        <span class="es-d" style="color:${info.col}">${dFmt}</span>
+        <span style="font-size:11px;font-weight:700;color:${info.col}">${info.lbl}</span>
+      </div>
+      <div class="es-bar-track"><div class="es-bar-fill" style="width:${barPct}%;background:${col}"></div></div>
+      <p style="font-size:11px;color:#6a8098;margin-top:3px">Game mean: ${gMean>=0?'+':''}${gMean}%  ·  Control mean: ${cMean>=0?'+':''}${cMean}%  ·  n = ${gVals.length} / ${cVals.length}</p>
+    </div>`;
+  });
+
+  html+=`<p class="fn">Cohen's d = (M<sub>game</sub> − M<sub>ctrl</sub>) / pooled SD. Benchmarks: small ≥ 0.2, medium ≥ 0.5, large ≥ 0.8 (Cohen, 1988).</p>`;
+  el.innerHTML=`<h2>Effect Sizes — Cohen's d (Game vs Control)</h2>${html}`;
+}
+
+// ── Training Experience Quality ────────────────────────────
+function renderTrainingExperience(data) {
+  const el = document.getElementById('trainingExp');
+  const game = data.filter(d=>d.group==='game');
+  const ctrl = data.filter(d=>d.group==='control');
+  if(!data.length){el.innerHTML='<h2>Training Experience Quality</h2><div class="empty">No data</div>';return;}
+
+  const metrics=[
+    {lbl:'Cognitive Load',     key:'post_cl',  max:7, note:'Lower is better',  low:true,  col:'#E8890C'},
+    {lbl:'Engagement',         key:'post_eng', max:5, note:'Higher is better', low:false, col:'#2E86AB'},
+    {lbl:'Transfer Intention', key:'post_ti',  max:5, note:'Higher is better', low:false, col:'#7B4FA0'},
+  ];
+
+  let html='<div style="overflow-x:auto"><table class="dt"><thead><tr><th>Measure</th><th style="color:#2E86AB">Game</th><th style="color:#7B4FA0">Control</th><th>All</th><th>Scale</th><th>Direction</th></tr></thead><tbody>';
+
+  metrics.forEach(({lbl,key,max,note,low,col})=>{
+    const gv=objAvg(game,key), cv=objAvg(ctrl,key), av=objAvg(data,key);
+    const fmt=v=>v!==null?v+'/'+max:'—';
+    function cellCol(v){
+      if(v===null) return '#6a8098';
+      const pct=v/max;
+      return low?(pct<=0.43?'#4ade80':pct<=0.71?'#fbbf24':'#f87171'):(pct>=0.71?'#4ade80':pct>=0.43?'#fbbf24':'#f87171');
+    }
+    const diff = (gv!==null&&cv!==null) ? (gv-cv).toFixed(1) : null;
+    const diffCol = diff!==null?(low?(parseFloat(diff)<0?'#4ade80':'#f87171'):(parseFloat(diff)>0?'#4ade80':'#f87171')):'#6a8098';
+    html+=`<tr>
+      <td style="font-weight:700;color:#c8d8e8">${lbl}</td>
+      <td style="color:${cellCol(gv)};font-weight:700">${fmt(gv)}</td>
+      <td style="color:${cellCol(cv)};font-weight:700">${fmt(cv)}</td>
+      <td style="color:#c8d8e8">${fmt(av)}</td>
+      <td style="color:#6a8098">1–${max}</td>
+      <td><span style="font-size:10px;color:${col}">${note}</span></td>
+    </tr>`;
+  });
+
+  html+='</tbody></table></div>';
+  html+=`<p class="fn">Means computed from post-test items. CL = Cognitive Load (4 items); Engagement (6 items); Transfer Intention (3 items). All collected post-training only.</p>`;
+  el.innerHTML=`<h2>Training Experience Quality</h2>${html}`;
+}
+
+// ── Funnel Heatmap ────────────────────────────────────────
+function renderHeatmap(data) {
+  if(!data.length){document.getElementById('funnelHeat').innerHTML='<h2>Funnel Stage Performance Heatmap</h2><div class="empty">No data</div>';return;}
+  function stageAcc(records,stage){
+    const all=[];
+    records.forEach(d=>{
+      const p1=(d.p1_results||[]).filter(r=>r.stage===stage);
+      const qz=(d.ctrl_quiz_results||[]).filter(r=>r.stage===stage);
+      const sc=(d.ctrl_scn_results||[]).filter(r=>r.stage===stage);
+      all.push(...p1,...qz,...sc);
+    });
+    if(!all.length) return null;
+    return Math.round(all.filter(r=>r.ok).length/all.length*100);
+  }
+  const groups=[
+    {key:'game',    lbl:'Game',    recs:data.filter(d=>d.group==='game')},
+    {key:'control', lbl:'Control', recs:data.filter(d=>d.group==='control')},
+    {key:'all',     lbl:'All',     recs:data},
+  ];
+  let html=`<h2>Funnel Stage Performance Heatmap</h2><div style="overflow-x:auto"><table class="dt"><thead><tr><th>Group</th>${STAGES.map(s=>`<th style="color:${STAGE_COLS[s]}">${STAGE_LABELS[s]}</th>`).join('')}</tr></thead><tbody>`;
+  groups.forEach(({lbl,recs})=>{
+    if(!recs.length)return;
+    html+=`<tr><td style="font-weight:700;color:#c8d8e8">${lbl} (n=${recs.length})</td>`;
+    STAGES.forEach(s=>{
+      const v=stageAcc(recs,s);
+      const col=v===null?'#2a3a4a':v>=70?'#1a4a2a':v>=45?'#4a3a0a':'#4a1a1a';
+      const tc=v===null?'#6a8098':v>=70?'#4ade80':v>=45?'#fbbf24':'#f87171';
+      html+=`<td><div class="heat-cell" style="background:${col};color:${tc};width:100%">${v!==null?v+'%':'—'}</div></td>`;
+    });
+    html+='</tr>';
+  });
+  html+='</tbody></table></div>';
+  document.getElementById('funnelHeat').innerHTML=html;
+}
+
+// ── Participant Table ─────────────────────────────────────
+function renderTable(data) {
+  document.getElementById('rowCount').textContent=data.length+' participants';
+  if(!data.length){document.getElementById('tableWrap').innerHTML='<div class="empty">No participants loaded. Use "Load Demo Data" or "Import JSON".</div>';return;}
+  let html=`<table class="dt"><thead><tr>
+    <th>PID</th><th>Group</th><th>Company</th>
+    <th>ADAPTS Pre</th><th>ADAPTS Post</th><th>ADAPTS Gain</th>
+    <th>SE Pre</th><th>SE Post</th><th>SE Gain</th>
+    <th>P1 Tok</th><th>P2 Win%</th>
+  </tr></thead><tbody>`;
+  data.forEach(d=>{
+    const a=d._adapts, s=d._se;
+    const gCol=d.group==='game'?'#2E86AB':'#7B4FA0';
+    const gainCol=v=>v===null?'#6a8098':v>0?'#4ade80':v<0?'#f87171':'#c8d8e8';
+    const p2w=d.p2_log?.length?Math.round(d.p2_log.filter(l=>l.win).length/d.p2_log.length*100):null;
+    html+=`<tr>
+      <td style="font-family:monospace;font-size:11px;color:#6a8098">${d.pid||'—'}</td>
+      <td><span class="badge" style="background:${gCol}22;color:${gCol}">${d.group||'—'}</span></td>
+      <td style="font-size:11px">${d.ref_c||'—'}</td>
+      <td style="color:${scoreCol(a.preScore)};font-weight:700">${a.preScore!==null?a.preScore+'%':'—'}</td>
+      <td style="color:${scoreCol(a.postScore)};font-weight:800">${a.postScore!==null?a.postScore+'%':'—'}</td>
+      <td style="color:${gainCol(a.gain)};font-weight:700">${a.gain!==null?(a.gain>=0?'+':'')+a.gain+'%':'—'}</td>
+      <td style="color:${scoreCol(s.preScore)}">${s.preScore!==null?s.preScore+'%':'—'}</td>
+      <td style="color:${scoreCol(s.postScore)};font-weight:800">${s.postScore!==null?s.postScore+'%':'—'}</td>
+      <td style="color:${gainCol(s.gain)};font-weight:700">${s.gain!==null?(s.gain>=0?'+':'')+s.gain+'%':'—'}</td>
+      <td>${d.p1_tokens!==undefined?d.p1_tokens+'/'+((d.p1_results||[]).length||10):'—'}</td>
+      <td>${p2w!==null?p2w+'%':'—'}</td>
+    </tr>`;
+  });
+  html+='</tbody></table>';
+  document.getElementById('tableWrap').innerHTML=html;
+}
+
+// ── Data import / export ──────────────────────────────────
+function importJSON(){document.getElementById('fileInput').click();}
+function handleFile(e){
+  const f=e.target.files[0]; if(!f)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const d=JSON.parse(ev.target.result);
+      if(Array.isArray(d)) records.push(...d);
+      else if(d.pid) records.push(d);
+      else{alert('Unexpected format. Expecting array of state objects or single state object.');return;}
+      renderAll();
+    }catch{alert('Invalid JSON file.');}
+  };
+  reader.readAsText(f);
+  e.target.value='';
+}
+
+function exportCSV(){
+  if(!records.length)return alert('No data to export.');
+  const data=records.map(r=>({...r,_adapts:computeADAPTS_SV(r),_se:computeSE(r)}));
+  const cols=['pid','group','ref_c','ref_m','adapts_pre','adapts_post','adapts_gain','se_pre','se_post','se_gain','p1_tokens','p2_converted'];
+  const rows=data.map(d=>{
+    const a=d._adapts, s=d._se;
+    return [d.pid,d.group,d.ref_c||'',d.ref_m||'',
+      a.preScore??'',a.postScore??'',a.gain??'',
+      s.preScore??'',s.postScore??'',s.gain??'',
+      'p1_tokens' in d?d.p1_tokens:'',
+      'p2_converted' in d?d.p2_converted:'',
+    ].join(',');
+  });
+  const csv=[cols.join(','),...rows].join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rct_data.csv';a.click();
+}
+
+function clearData(){if(confirm('Clear all loaded data?')){records=[];renderAll();}}
+
+// ── Demo data ─────────────────────────────────────────────
+function loadDemo(){
+  const stages=['prospecting','preapproach','needs','presentation','objections','closing','followup'];
+  function randResults(n,stagesUsed){
+    return Array.from({length:n},(_,i)=>({id:i+1,stage:stagesUsed[i%stagesUsed.length],ok:Math.random()>0.35,chosen:stagesUsed[Math.floor(Math.random()*stagesUsed.length)]}));
+  }
+  function randP2Log(n){
+    const as2=['needs','presentation','objections','closing','followup'];
+    return Array.from({length:n},(_,i)=>{
+      const as=as2[Math.floor(Math.random()*as2.length)];
+      const es=as2[Math.floor(Math.random()*as2.length)];
+      const match=as===es;const tp=Math.floor(Math.random()*3)+3;const cp=Math.floor(Math.random()*3)+2;
+      const win=tp>cp||(match&&tp>=cp);
+      return {action:'a'+(i+1),event:'e'+(i+1),win,match,tp,cp,round:i+1,as,es};
+    });
+  }
+  // SE: uses Math.floor for better spread; preMin..preMax, postMin..postMax
+  function randSE(preMin,preMax,postMin,postMax){
+    const rng=(lo,hi)=>Math.floor(Math.random()*(hi-lo+1))+lo;
+    const pre  = Object.fromEntries(Array.from({length:10},(_,i)=>[`se_${i+1}`,   rng(preMin, preMax)]));
+    const post = Object.fromEntries(Array.from({length:10},(_,i)=>[`pose_${i+1}`, rng(postMin,postMax)]));
+    return {pre, post};
+  }
+  function randCL(lo,hi){const r=()=>Math.floor(Math.random()*(hi-lo+1))+lo;return{cl_1:r(),cl_2:r(),cl_3:r(),cl_4:r()};}
+  function randEng(lo,hi){const r=()=>Math.floor(Math.random()*(hi-lo+1))+lo;return{eng_1:r(),eng_2:r(),eng_3:r(),eng_4:r(),eng_5:r(),eng_6:r()};}
+  function randTI(lo,hi){const r=()=>Math.floor(Math.random()*(hi-lo+1))+lo;return{ti_1:r(),ti_2:r(),ti_3:r()};}
+
+  const demoRecords=[
+    // Game group: clear ADAPTS/SE gains, lower CL, higher engagement
+    ...Array.from({length:8},(_,i)=>{
+      const pre={as_1:Math.floor(Math.random()*2)+3,as_2:Math.floor(Math.random()*2)+3,as_3:Math.floor(Math.random()*2)+3,as_4:Math.floor(Math.random()*2)+3,as_5:Math.floor(Math.random()*2)+3};
+      const post={as_1:Math.min(7,pre.as_1+Math.floor(Math.random()*2)+2),as_2:Math.min(7,pre.as_2+Math.floor(Math.random()*2)+2),as_3:Math.min(7,pre.as_3+Math.floor(Math.random()*2)+2),as_4:Math.min(7,pre.as_4+Math.floor(Math.random()*2)+2),as_5:Math.min(7,pre.as_5+Math.floor(Math.random()*2)+2)};
+      const se=randSE(1,3, 3,5); // pre 1-3 (developing), post 3-5 (moderate-high)
+      return {pid:'P_game_'+i,group:'game',ref_c:'Acme Corp',ref_m:'',
+        p1_tokens:Math.floor(Math.random()*4)+6,
+        p1_results:randResults(10,stages),
+        p2_log:randP2Log(8),p2_converted:Math.floor(Math.random()*4)+4,p2_redraws:1,
+        ctrl_quiz_results:[],ctrl_scn_results:[],
+        pre_adapts:pre, post_adapts:post,
+        pre_se:se.pre, post_se:se.post,
+        post_cl:randCL(1,3), post_eng:randEng(3,5), post_ti:randTI(3,5),
+      };
+    }),
+    // Control group: modest gains, slightly higher CL, lower engagement
+    ...Array.from({length:8},(_,i)=>{
+      const pre={as_1:Math.floor(Math.random()*3)+2,as_2:Math.floor(Math.random()*3)+2,as_3:Math.floor(Math.random()*3)+2,as_4:Math.floor(Math.random()*3)+2,as_5:Math.floor(Math.random()*3)+2};
+      const post={as_1:Math.min(7,pre.as_1+Math.floor(Math.random()*2)+1),as_2:Math.min(7,pre.as_2+Math.floor(Math.random()*2)+1),as_3:Math.min(7,pre.as_3+Math.floor(Math.random()*2)+1),as_4:Math.min(7,pre.as_4+Math.floor(Math.random()*2)+1),as_5:Math.min(7,pre.as_5+Math.floor(Math.random()*2)+1)};
+      const se=randSE(1,3, 1,3); // pre 1-3, post 1-3 (minimal gain)
+      return {pid:'P_ctrl_'+i,group:'control',ref_c:'Acme Corp',ref_m:'',
+        p1_tokens:0,p1_results:[],p2_log:[],p2_converted:0,p2_redraws:0,
+        ctrl_quiz_results:[{stage:'prospecting',ok:Math.random()>.35},{stage:'preapproach',ok:Math.random()>.35},{stage:'needs',ok:Math.random()>.35},{stage:'presentation',ok:Math.random()>.35},{stage:'objections',ok:Math.random()>.35}],
+        ctrl_scn_results:[{n:1,stage:'objections',ok:Math.random()>.4},{n:2,stage:'presentation',ok:Math.random()>.4},{n:3,stage:'followup',ok:Math.random()>.4},{n:4,stage:'objections',ok:Math.random()>.4},{n:5,stage:'closing',ok:Math.random()>.4}],
+        pre_adapts:pre, post_adapts:post,
+        pre_se:se.pre, post_se:se.post,
+        post_cl:randCL(3,6), post_eng:randEng(2,4), post_ti:randTI(3,4),
+      };
+    }),
+  ];
+  records=[...records,...demoRecords];
+  renderAll();
+}
+
+// ── Load current session if present ──────────────────────
+(function loadCurrentSession(){
+  try{
+    const raw=sessionStorage.getItem('rct_state');
+    if(raw){const s=JSON.parse(raw);if(s.pid&&!records.find(r=>r.pid===s.pid))records.push(s);}
+  }catch{}
+})();
+
+renderAll();
+</script>
+</body>
+</html>

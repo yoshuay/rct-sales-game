@@ -18,9 +18,12 @@ function createState() {
     group: null,
     ref_c: params.get('company') || '',
     ref_m: params.get('manager') || '',
-    demo:{}, pre_se:{}, pre_comp:{}, post_se:{}, post_comp:{},
+    demo:{}, pre_se:{}, pre_adapts:{}, post_se:{}, post_adapts:{},
     post_cl:{}, post_eng:{}, post_ti:{},
+    // game group data
     p1_tokens:0, p1_results:[], p2_log:[], p2_converted:0, p2_redraws:0,
+    // control group data (parallel structure for balanced comparison)
+    ctrl_quiz_results:[], ctrl_scn_results:[],
     startTime: Date.now(), timestamps:{},
   };
 }
@@ -65,7 +68,7 @@ function t(key) {
 function setLang(lang) {
   LANG = lang;
   localStorage.setItem('rct_lang', lang);
-  location.reload();
+  if (typeof render === 'function') render(); else location.reload();
 }
 
 function langBar() {
@@ -91,4 +94,58 @@ function progressBar(pct, label, color) {
 
 function imgPath(folder, filename) {
   return `img/${folder}/${filename}`;
+}
+
+// ---- ADAPTS-SV SCORING (Robinson, Marshall, Moncrief & Lassk, 2002) ----
+// 5-item single-factor adaptive selling scale (Table 4).
+// Items rated 1–7 (Strongly Disagree → Strongly Agree).
+// Normalised score = (mean − 1) / 6 × 100  →  0–100.
+
+function computeADAPTS_SV(state) {
+  function score(adapts) {
+    if (!adapts) return null;
+    const vals = Object.values(adapts).filter(v => typeof v === 'number' && v >= 1 && v <= 7);
+    if (!vals.length) return null;
+    const mean = vals.reduce((s, v) => s + v, 0) / vals.length;
+    return Math.round((mean - 1) / 6 * 100);
+  }
+  const preScore  = score(state.pre_adapts);
+  const postScore = score(state.post_adapts);
+  const gain = (preScore !== null && postScore !== null) ? postScore - preScore : null;
+  return { preScore, postScore, gain };
+}
+
+// ── Sales Self-Efficacy (10 items, L5, pre/post + stage breakdown) ───────────
+// Pre keys: se_1..se_10  |  Post keys: pose_1..pose_10
+// Items pair up to sales stages: 1-2=prospecting, 3-4=needs, 5-6=presentation,
+//                                7-8=objections, 9-10=closing
+function computeSE(state) {
+  function score(se, prefix) {
+    if (!se) return null;
+    const vals = Object.entries(se)
+      .filter(([k, v]) => k.startsWith(prefix) && typeof v === 'number' && v >= 1 && v <= 5)
+      .map(([, v]) => v);
+    if (!vals.length) return null;
+    const mean = vals.reduce((s, v) => s + v, 0) / vals.length;
+    return Math.round((mean - 1) / 4 * 100);
+  }
+  const stageKeys = {
+    prospecting:  ['pose_1','pose_2'],
+    needs:        ['pose_3','pose_4'],
+    presentation: ['pose_5','pose_6'],
+    objections:   ['pose_7','pose_8'],
+    closing:      ['pose_9','pose_10'],
+  };
+  function stageScore(se, keys) {
+    if (!se) return null;
+    const vals = keys.map(k => se[k]).filter(v => typeof v === 'number' && v >= 1 && v <= 5);
+    if (!vals.length) return null;
+    return Math.round((vals.reduce((s, v) => s + v, 0) / vals.length - 1) / 4 * 100);
+  }
+  const preScore  = score(state.pre_se, 'se_');
+  const postScore = score(state.post_se, 'pose_');
+  const gain = (preScore !== null && postScore !== null) ? postScore - preScore : null;
+  const stages = {};
+  Object.entries(stageKeys).forEach(([stg, keys]) => { stages[stg] = stageScore(state.post_se, keys); });
+  return { preScore, postScore, gain, stages };
 }

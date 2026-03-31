@@ -37,17 +37,17 @@ const $=document.getElementById('app');
 // SURVEY ENGINE — one question at a time
 // ============================================================
 // Build question queue (evaluated once at load; page reloads on lang change)
-const seItems = SE_ITEMS(), compItems = COMP_ITEMS(), l5 = L5();
+const seItems = SE_ITEMS(), adaptsvItems = ADAPTS_SV_ITEMS(), l5 = L5(), l7a = L7A();
 const Q = [];
-// Section 1: SE (10 likert)
+// Section 1: SE (10 likert, 5-point)
 seItems.forEach((item,i) => Q.push({
   type:'likert', section:'Self-Efficacy', key:`se_${i+1}`,
   text:item, scale:l5, total:seItems.length, idx:i
 }));
-// Section 2: Competency (7 MCQ)
-compItems.forEach((item,i) => Q.push({
-  type:'mcq', section:'Sales Competency', key:`c_${i+1}`,
-  text:item.q, opts:item.opts, ans:item.ans, total:compItems.length, idx:i
+// Section 2: ADAPTS-SV (5 likert, 7-point) — Robinson et al., 2002
+adaptsvItems.forEach((item,i) => Q.push({
+  type:'likert', section:'Adaptive Selling', key:`as_${i+1}`,
+  text:item, scale:l7a, total:adaptsvItems.length, idx:i
 }));
 
 let qi = 0;
@@ -138,23 +138,19 @@ window.goNext = function() {
 };
 
 function submit() {
-  // Split answers back into SE and Comp
-  const se = {}, comp = {};
+  // Split answers into SE and ADAPTS-SV
+  const se = {}, adapts = {};
   for (const [k,v] of Object.entries(answers)) {
     if (k.startsWith('se_')) se[k] = v;
-    else if (k.startsWith('c_')) {
-      const idx = parseInt(k.split('_')[1]) - 1;
-      comp[k] = v;
-      comp[k + '_ok'] = v === compItems[idx].ans;
-    }
+    else if (k.startsWith('as_')) adapts[k] = v;
   }
   S.pre_se = se;
-  S.pre_comp = comp;
+  S.pre_adapts = adapts;
   log('pre_self_efficacy', se);
-  log('pre_competency', comp);
+  log('pre_adapts_sv', adapts);
 
   // Randomize
-  S.group = Math.random() < 0.5 ? 'control' : 'game';
+  S.group = 'control'; // QA FORCED
   log('randomized', {group: S.group});
   saveState();
 

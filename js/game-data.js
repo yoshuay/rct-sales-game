@@ -12,16 +12,16 @@ const P1_STAGES = [
 ];
 
 const P1_CARDS = [
-  {id:1,  img:imgPath("phase1","card_01.jpg"), stage:"prospecting",  title:()=>t('p1_c1_title'),  text:()=>t('p1_c1_text'),  hint:()=>t('p1_c1_hint')},
-  {id:2,  img:imgPath("phase1","card_02.jpg"), stage:"preapproach",  title:()=>t('p1_c2_title'),  text:()=>t('p1_c2_text'),  hint:()=>t('p1_c2_hint')},
-  {id:3,  img:imgPath("phase1","card_03.jpg"), stage:"needs",        title:()=>t('p1_c3_title'),  text:()=>t('p1_c3_text')},
-  {id:4,  img:imgPath("phase1","card_04.jpg"), stage:"presentation", title:()=>t('p1_c4_title'),  text:()=>t('p1_c4_text')},
-  {id:5,  img:imgPath("phase1","card_05.jpg"), stage:"presentation", title:()=>t('p1_c5_title'),  text:()=>t('p1_c5_text')},
-  {id:6,  img:imgPath("phase1","card_06.jpg"), stage:"objections",   title:()=>t('p1_c6_title'),  text:()=>t('p1_c6_text')},
-  {id:7,  img:imgPath("phase1","card_07.jpg"), stage:"objections",   title:()=>t('p1_c7_title'),  text:()=>t('p1_c7_text')},
-  {id:8,  img:imgPath("phase1","card_08.jpg"), stage:"closing",      title:()=>t('p1_c8_title'),  text:()=>t('p1_c8_text')},
-  {id:9,  img:imgPath("phase1","card_09.jpg"), stage:"closing",      title:()=>t('p1_c9_title'),  text:()=>t('p1_c9_text')},
-  {id:10, img:imgPath("phase1","card_10.jpg"), stage:"followup",     title:()=>t('p1_c10_title'), text:()=>t('p1_c10_text')},
+  {id:1,  img:"img/phase1/1-coldcall.jpeg",   stage:"prospecting",  title:()=>t('p1_c1_title'),  text:()=>t('p1_c1_text'),  hint:()=>t('p1_c1_hint')},
+  {id:2,  img:"img/phase1/2-lookup.jpeg",     stage:"preapproach",  title:()=>t('p1_c2_title'),  text:()=>t('p1_c2_text'),  hint:()=>t('p1_c2_hint')},
+  {id:3,  img:"img/phase1/3-probing.jpeg",    stage:"needs",        title:()=>t('p1_c3_title'),  text:()=>t('p1_c3_text')},
+  {id:4,  img:"img/phase1/4-nobenefit.jpeg",  stage:"presentation", title:()=>t('p1_c4_title'),  text:()=>t('p1_c4_text')},
+  {id:5,  img:"img/phase1/5-feature.jpeg",    stage:"presentation", title:()=>t('p1_c5_title'),  text:()=>t('p1_c5_text')},
+  {id:6,  img:"img/phase1/6-objection.jpeg",  stage:"objections",   title:()=>t('p1_c6_title'),  text:()=>t('p1_c6_text')},
+  {id:7,  img:"img/phase1/7-casestudy.jpg",   stage:"objections",   title:()=>t('p1_c7_title'),  text:()=>t('p1_c7_text')},
+  {id:8,  img:"img/phase1/8-trialclose.jpg",  stage:"closing",      title:()=>t('p1_c8_title'),  text:()=>t('p1_c8_text')},
+  {id:9,  img:"img/phase1/9-closing.jpeg",    stage:"closing",      title:()=>t('p1_c9_title'),  text:()=>t('p1_c9_text')},
+  {id:10, img:"img/phase1/10-followup.jpg",   stage:"followup",     title:()=>t('p1_c10_title'), text:()=>t('p1_c10_text')},
 ];
 
 function p1Explanation(stageId) { return t('expl_' + stageId); }

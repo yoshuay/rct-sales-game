@@ -6,37 +6,189 @@
 <title>Game Training — Improve Your Sales Game</title>
 <link rel="stylesheet" href="css/style.css">
 <style>
-.hud{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.3);border-radius:12px;padding:8px 16px;margin-bottom:12px}
-.mentor{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,215,0,.12);margin-bottom:12px;animation:fadeUp .4s}
-.mentor .av{width:36px;height:36px;border-radius:18px;background:linear-gradient(135deg,var(--game-gold-dim),#8a6a2e);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
-/* Phase 1 card — larger, more readable */
-.p1card{width:100%;max-width:375px;border-radius:18px;overflow:hidden;background:#faf6ee;border:3px solid #2a5a3a;box-shadow:0 16px 48px rgba(0,0,0,.4)}
-.p1card .cimg{width:100%;height:190px;overflow:hidden;background:linear-gradient(135deg,rgba(42,90,58,.2),rgba(42,90,58,.1))}
+/* ── HUD ─────────────────────────────────────────────────────────────── */
+.hud{display:flex;align-items:center;justify-content:space-between;padding:10px 4px 14px;background:transparent}
+.hud-left{display:flex;align-items:center;gap:10px}
+.hud-coin{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe57a,#c8a84e);box-shadow:0 2px 8px rgba(200,168,78,.4);flex-shrink:0}
+.hud-score{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--game-gold);letter-spacing:-.5px;line-height:1}
+.hud-sub{font-size:11px;color:var(--game-fg-vdim);letter-spacing:.5px;margin-top:1px}
+.hud-avatar{width:44px;height:44px;border-radius:50%;border:2px solid var(--game-gold);background:linear-gradient(135deg,#1a4a2a,#0d2a1a);display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden;flex-shrink:0}
+
+/* ── EVENT CARD ──────────────────────────────────────────────────────── */
+.ev-card{background:#0d1f10;border-radius:20px;border:1px solid rgba(255,255,255,.1);padding:18px 18px 14px;position:relative;box-shadow:0 12px 40px rgba(0,0,0,.55);margin-bottom:14px;transition:border-color .2s,box-shadow .2s;cursor:pointer}
+.ev-card.pick{cursor:pointer}
+.ev-card.sel{border-color:var(--game-gold);box-shadow:0 0 0 1px var(--game-gold),0 12px 40px rgba(255,213,79,.2)}
+.ev-card:not(.sel):hover{border-color:rgba(255,255,255,.2)}
+.ev-badge{display:inline-block;padding:3px 10px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px}
+.ev-title{font-family:'Playfair Display',serif;font-style:italic;font-size:26px;font-weight:700;color:#e8dcc8;line-height:1.15;margin-bottom:9px;padding-right:130px}
+.ev-body{font-family:'Crimson Text',serif;font-size:15px;color:var(--fg-dim);line-height:1.65;font-style:italic;margin-bottom:12px;padding-right:8px}
+.ev-meta{border-top:1px solid rgba(255,255,255,.07);padding-top:10px;display:flex;flex-direction:column;gap:5px}
+.ev-meta-row{display:flex;align-items:center;gap:8px;font-size:12px;font-family:'Courier Prime',monospace}
+.ev-intensity{margin-top:10px}
+.ev-intensity-lbl{font-size:9px;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,.35);margin-bottom:4px}
+.ev-intensity-track{height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+.ev-intensity-fill{height:100%;border-radius:2px;transition:width .4s}
+.stat-chips{position:absolute;top:14px;right:14px;display:flex;flex-direction:column;gap:7px}
+.stat-chip{background:rgba(0,0,0,.72);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);border-radius:11px;padding:7px 11px;display:flex;align-items:center;gap:8px;min-width:112px}
+.stat-chip-icon{background:rgba(255,255,255,.1);border-radius:7px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+.stat-chip-info{display:flex;flex-direction:column}
+.stat-chip-lbl{font-size:8px;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.45);font-family:'Source Sans 3',sans-serif}
+.stat-chip-val{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#fff;line-height:1.1}
+
+/* ── EVENT CARDS ROW (Phase 2 compact if multiple) ───────────────────── */
+.ev-compact{background:#0d1f10;border-radius:14px;border:1px solid rgba(255,255,255,.09);padding:13px 14px;position:relative;cursor:pointer;transition:all .18s;flex:0 0 200px;scroll-snap-align:start;display:flex;flex-direction:column}
+.ev-compact.sel{border-color:var(--game-gold);box-shadow:0 0 0 1px var(--game-gold),0 0 18px rgba(255,213,79,.15)}
+.ev-compact:hover{border-color:rgba(255,255,255,.18);box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.ev-compact .ec-badge{display:inline-block;padding:2px 8px;border-radius:3px;font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px}
+.ev-compact .ec-title{font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:#e8dcc8;margin-bottom:4px;line-height:1.3}
+.ev-compact .ec-body{font-family:'Crimson Text',serif;font-size:13px;color:var(--fg-dim);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:6px}
+.ev-compact .ec-footer{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
+.ev-compact .ec-cp{font-family:'Courier Prime',monospace;font-size:11px;font-weight:700}
+.ev-compact .ec-bar{flex:1;height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;margin:0 10px}
+.ev-compact .ec-bar-fill{height:100%;border-radius:2px}
+
+/* ── DRAW PILE (Phase 1) ─────────────────────────────────────────────── */
+.pile-wrap{position:relative;width:180px;height:250px;cursor:pointer;margin:0 auto}
+.pile-wrap::before,.pile-wrap::after{content:'';position:absolute;border-radius:14px;background:#0a1f10;border:1.5px solid var(--game-accent)}
+.pile-wrap::after{inset:0;transform:rotate(4deg);box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.pile-wrap::before{inset:0;transform:rotate(2deg);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.pile-top{position:relative;z-index:1;width:100%;height:100%;border-radius:14px;border:2px solid var(--game-gold);background:#0a1f10;display:flex;align-items:center;justify-content:center;flex-direction:column;box-shadow:0 10px 32px rgba(0,0,0,.6);overflow:hidden;transition:transform .15s,box-shadow .15s}
+.pile-top:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(0,0,0,.65)}
+.pile-shimmer{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,213,79,.07) 50%,transparent 60%);background-size:200% 100%;animation:shimmer 2.8s infinite}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.pile-label{font-family:'Courier Prime',monospace;font-size:12px;color:var(--game-gold);letter-spacing:3px;text-transform:uppercase;font-weight:700;margin-bottom:10px;z-index:1}
+.pile-count{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);background:var(--game-gold);color:#1a1100;border-radius:20px;font-size:11px;font-weight:700;font-family:'Source Sans 3',sans-serif;padding:2px 14px;white-space:nowrap;z-index:2}
+
+/* ── PHASE 1 DRAWN CARD ──────────────────────────────────────────────── */
+.p1card{width:100%;max-width:380px;border-radius:18px;overflow:hidden;background:#0d1f10;border:2px solid rgba(255,255,255,.1);box-shadow:0 16px 48px rgba(0,0,0,.5);animation:cardSlideIn .5s ease-out}
+.p1card.drawn{border-color:var(--game-gold);box-shadow:0 0 0 1px var(--game-gold),0 16px 48px rgba(255,213,79,.15)}
+.p1card.back-ok{border-color:#27ae60;box-shadow:0 0 24px rgba(39,174,96,.3)}
+.p1card.back-no{border-color:var(--hl-text);box-shadow:0 0 24px rgba(236,168,136,.3)}
+.p1card .cimg{width:100%;height:170px;overflow:hidden;background:linear-gradient(135deg,rgba(42,90,58,.3),rgba(42,90,58,.1));position:relative}
 .p1card .cimg img{width:100%;height:100%;object-fit:cover;display:block}
-.p1card .chdr{background:linear-gradient(135deg,#2a5a3a,#1a4a2a);padding:14px 20px}
-.p1card .chdr span{color:#e8dcc8;font-family:'Playfair Display',serif;font-size:21px;font-weight:700;line-height:1.3;display:block}
-.p1card .cbdy{padding:18px 22px;font-family:'Crimson Text',serif;font-size:18px;line-height:1.8;color:#2a2a2a;white-space:pre-line}
-.p1card .chint{padding:10px 22px 18px;font-size:14px;color:#7a6a20;background:#fffde8;border-top:1px dashed #c4b860;line-height:1.6}
-/* back face variants */
-.p1card.back-ok{border-color:var(--secondary)}
-.p1card.back-no{border-color:var(--hl-text)}
+.p1card .cbadge{position:absolute;top:12px;left:12px}
+.p1card .cbadge span{display:inline-block;padding:3px 10px;border-radius:4px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+.p1card .chdr{background:#0a1810;padding:13px 18px}
+.p1card .chdr span{color:#e8dcc8;font-family:'Playfair Display',serif;font-style:italic;font-size:20px;font-weight:700;line-height:1.3;display:block}
+.p1card .cbdy{padding:14px 18px;font-family:'Crimson Text',serif;font-size:17px;line-height:1.75;color:var(--fg-dim);font-style:italic}
+.p1card .cbdy::before{content:'\201C';font-size:24px;color:var(--game-gold-dim);line-height:0;vertical-align:-.25em;margin-right:2px}
+.p1card .cbdy::after{content:'\201D';font-size:24px;color:var(--game-gold-dim);line-height:0;vertical-align:-.25em;margin-left:2px}
+.p1card .chint{padding:10px 18px 14px;font-size:13px;color:#8a7a30;background:#1a1a00;border-top:1px dashed rgba(200,168,78,.3);line-height:1.6}
+.p1card-stat-chips{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:6px}
+
 /* card flip */
 @keyframes flipOut{0%{transform:perspective(1400px) rotateY(0deg);opacity:1}40%{opacity:1}100%{transform:perspective(1400px) rotateY(-90deg);opacity:0}}
 @keyframes flipIn {0%{transform:perspective(1400px) rotateY(90deg);opacity:0}60%{opacity:1}100%{transform:perspective(1400px) rotateY(0deg);opacity:1}}
-.pile{width:200px;height:275px;border-radius:14px;cursor:pointer;background:linear-gradient(145deg,#1a4a2e,#0d2e1a);border:3px solid #0a1f12;box-shadow:0 6px 24px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;flex-direction:column;position:relative}
-.fstage{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 12px;border-radius:12px;min-width:80px;border:2px solid #3a5a4a;background:rgba(255,255,255,.04);cursor:pointer;transition:all .2s;position:relative;flex-shrink:0}
-.fstage:disabled{opacity:.45;cursor:default}
-.fstage-sep{color:#2a5a3a;font-size:20px;flex-shrink:0;align-self:center;user-select:none;pointer-events:none}
-.p2ev{width:220px;min-height:160px;border-radius:14px;overflow:hidden;background:#faf6ee;box-shadow:0 4px 16px rgba(0,0,0,.3);transition:all .2s;cursor:default}
-.p2ev.pick{cursor:pointer}
-.p2ev.sel{box-shadow:0 0 20px rgba(255,215,0,.3);transform:translateY(-4px);border:3px solid var(--game-gold)}
-.p2ac{width:200px;min-height:140px;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,#1a3a2a,#0d2e1a);border:2px solid var(--game-accent);box-shadow:0 4px 12px rgba(0,0,0,.3);transition:all .2s;cursor:pointer}
-.p2ac.sel{border-color:var(--game-gold);box-shadow:0 0 20px rgba(255,215,0,.3);transform:translateY(-6px)}
-@media(max-width:600px){.p1card{max-width:100%}.p1card .cimg{height:160px}.p1card .cbdy{font-size:16px;padding:14px 16px}.pile{width:160px;height:225px}.p2ev{width:100%;max-width:280px}.p2ac{width:100%;max-width:240px}}
+
+/* ── STAGE FUNNEL BUTTONS (Phase 1) ──────────────────────────────────── */
+.funnel-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.fstage{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);cursor:pointer;transition:all .2s;text-align:left;position:relative;overflow:visible;min-height:52px}
+.fstage:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.fstage:disabled{opacity:.4;cursor:default;transform:none}
+.fstage .fs-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.fstage .fs-name{font-size:12px;font-weight:700;color:var(--game-text);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fstage .fs-count{position:absolute;top:-7px;right:-7px;background:var(--secondary);color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 3px;box-shadow:0 0 0 2px var(--game-bg)}
+
+/* ── PHASE 1 CARD GRID ───────────────────────────────────────────────── */
+.p1grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+.p1gc{border-radius:8px;border:2px solid rgba(255,255,255,.14);aspect-ratio:750/1050;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s;position:relative;overflow:hidden;background:#0a1810}
+.p1gc .gc-back{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:7px;opacity:.95}
+.p1gc:hover:not(.done-ok):not(.done-no):not(.active){border-color:rgba(255,255,255,.4);transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.p1gc.active{border-color:var(--game-gold);box-shadow:0 0 0 1px var(--game-gold),0 0 14px rgba(255,213,79,.35);transform:translateY(-3px)}
+.p1gc.done-ok{border-color:#27ae60 !important;cursor:default;transform:none !important}
+.p1gc.done-no{border-color:#c0392b !important;cursor:default;transform:none !important}
+.p1gc .gc-num{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-family:'Playfair Display',serif;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9);line-height:1;z-index:2}
+.p1gc .gc-result-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3;background:rgba(0,0,0,.45);border-radius:7px}
+.p1gc .gc-result-icon{font-size:20px;line-height:1}
+.p1gc .gc-stage-dot{width:7px;height:7px;border-radius:50%;margin-top:4px}
+.p1gc.active .gc-num{color:var(--game-gold);text-shadow:0 0 8px rgba(255,213,79,.6)}
+.p1grid-hint{text-align:center;font-size:12px;color:var(--game-fg-vdim);font-style:italic;margin-bottom:8px}
+
+/* ── PHASE 1 SPLIT LAYOUT (card left, funnel right) ─────────────────── */
+.p1-split{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.p1-split-left{flex:0 0 42%;min-width:0}
+.p1-split-left #p1table{width:100%}
+.p1-split-left #p1table img.p1-front{width:100%;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.65);border:2px solid var(--game-gold);display:block;aspect-ratio:750/1050;object-fit:cover}
+.p1-split-left #p1table img.p1-front.result-ok{border-color:#27ae60;box-shadow:0 0 24px rgba(39,174,96,.4)}
+.p1-split-left #p1table img.p1-front.result-no{border-color:#c0392b;box-shadow:0 0 24px rgba(192,57,43,.35)}
+.p1-split-right{flex:1;min-width:0}
+.p1-funnel-compact .funnel-grid{gap:5px;grid-template-columns:1fr}
+.p1-funnel-compact .fstage{padding:7px 10px;min-height:38px}
+.p1-funnel-compact .fstage .fs-name{font-size:11px;white-space:normal;word-break:break-word}
+
+/* ── PHASE 2 HAND (fan arc) ──────────────────────────────────────────── */
+.hand-container{position:relative;height:230px;margin:0 4px}
+.hand-card{position:absolute;bottom:0;background:#faf8f0;border-radius:14px;border:1.5px solid rgba(0,0,0,.1);box-shadow:0 4px 18px rgba(0,0,0,.4);width:130px;height:192px;overflow:hidden;cursor:pointer;transform-origin:bottom center;transition:transform .2s,box-shadow .2s,border-color .2s}
+.hand-card:hover:not(.locked){box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:10;transform:scale(1.05) translateY(-5px) !important;}
+.hand-card.sel{border:2px solid var(--game-gold) !important;box-shadow:0 0 28px rgba(255,213,79,.5) !important;z-index:20;transform:translateY(-15px) !important;}
+.hand-card.locked{filter:grayscale(1) opacity(.5);cursor:default}
+.hand-card .hc-img{height:48px;overflow:hidden;position:relative}
+.hand-card .hc-img img{width:100%;height:100%;object-fit:cover;display:block}
+.hand-card .hc-suit{position:absolute;top:6px;left:8px;font-size:12px;opacity:.7}
+.hand-card .hc-power{position:absolute;top:6px;right:8px;font-family:'Courier Prime',monospace;font-size:11px;font-weight:700;color:#c8a84e;background:rgba(0,0,0,.35);border-radius:4px;padding:1px 5px;line-height:1.4}
+.hand-card .hc-title{font-family:'Playfair Display',serif;font-size:12.5px;font-weight:700;color:#1a1a1a;padding:7px 9px 3px;line-height:1.25}
+.hand-card .hc-desc{font-size:10px;color:#555;padding:0 9px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hand-card .hc-footer{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,#ede8dc,rgba(237,232,220,0));height:36px;display:flex;align-items:flex-end;padding:0 9px 6px}
+.hand-card .hc-cost{font-size:9.5px;color:#888;font-weight:600;font-family:'Courier Prime',monospace}
+.hand-card .hc-cost b{color:#c8a84e;font-weight:700}
+.hand-card .hc-lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.35);gap:4px}
+.hand-card .hc-lock span{font-size:22px}
+.hand-card .hc-lock p{font-size:9px;color:rgba(255,255,255,.7);text-align:center;padding:0 8px;font-family:'Source Sans 3',sans-serif;font-weight:600;letter-spacing:.3px;line-height:1.3}
+
+/* ── PHASE 2 ACTION HUD ──────────────────────────────────────────────── */
+.p2-hud{position:absolute;right:8px;bottom:250px;width:220px;background:rgba(13,31,16,.95);backdrop-filter:blur(10px);border:1px solid var(--game-gold);border-radius:12px;padding:14px;box-shadow:0 10px 40px rgba(0,0,0,.8);color:#fff;opacity:0;pointer-events:none;transform:translateX(30px);transition:all .3s cubic-bezier(0.175,0.885,0.32,1.275);z-index:100;text-align:left}
+.p2-hud.visible{opacity:1;pointer-events:auto;transform:translateX(0)}
+.p2-hud-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#e8dcc8;margin-bottom:6px;line-height:1.2}
+.p2-hud-text{font-family:'Crimson Text',serif;font-style:italic;font-size:14px;color:#c8a84e;line-height:1.45;margin-bottom:8px}
+.p2-hud-tip{font-size:11px;color:rgba(255,255,255,.7);line-height:1.4;background:rgba(255,255,255,.06);padding:6px 8px;border-radius:6px;border-left:2px solid #27ae60}
+
+/* ── PHASE 2 EVENT CARDS (compact horizontal scroll row) ─────────────── */
+.ev-row{display:flex;gap:10px;overflow-x:auto;padding:2px 0 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;margin-bottom:6px}
+.ev-row::-webkit-scrollbar{height:3px}
+.ev-row::-webkit-scrollbar-track{background:rgba(255,255,255,.06);border-radius:2px}
+.ev-row::-webkit-scrollbar-thumb{background:rgba(255,213,79,.3);border-radius:2px}
+
+/* ── PHASE 2 SCORE STRIP ─────────────────────────────────────────────── */
+.p2-score-strip{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px;padding:10px 14px;background:rgba(255,255,255,.04);border-radius:12px;border:1px solid rgba(255,255,255,.07)}
+.p2-score-strip .sc-item{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:48px}
+.p2-score-strip .sc-val{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;line-height:1}
+.p2-score-strip .sc-lbl{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--game-fg-vdim)}
+.p2-score-strip .sc-div{width:1px;height:32px;background:rgba(255,255,255,.1)}
+
+/* ── PLAY CARD BUTTON ────────────────────────────────────────────────── */
+.btn-play{background:linear-gradient(135deg,#ffd54f,#f0b429);color:#1a1100;font-family:'Source Sans 3',sans-serif;font-size:17px;font-weight:800;letter-spacing:2px;text-transform:uppercase;border-radius:16px;padding:18px;width:100%;min-height:56px;border:none;cursor:pointer;box-shadow:0 6px 24px rgba(255,213,79,.35);transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-play:hover:not(:disabled){filter:brightness(1.05);transform:translateY(-1px);box-shadow:0 8px 28px rgba(255,213,79,.45)}
+.btn-play:active:not(:disabled){transform:scale(.98);box-shadow:0 2px 10px rgba(255,213,79,.2)}
+.btn-play:disabled{background:rgba(255,213,79,.18);color:rgba(255,255,255,.25);box-shadow:none;cursor:not-allowed}
+.btn-play .play-icon{font-size:20px;line-height:1}
+
+/* ── MENTOR BUBBLE ───────────────────────────────────────────────────── */
+.mentor{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,215,0,.1);margin-bottom:10px;animation:fadeUp .4s}
+.mentor .av{width:34px;height:34px;border-radius:17px;background:radial-gradient(circle at 35% 35%,#ffe57a,#8a6a2e);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;border:1.5px solid var(--game-gold-dim)}
+
+/* ── PHASE 2 RESULT FEEDBACK ─────────────────────────────────────────── */
+.result-win{background:rgba(21,120,154,.15);border:2px solid #1a8fb8;border-radius:14px;padding:16px;text-align:center;animation:convertPulse 1s ease-out}
+.result-lose{background:rgba(232,137,12,.15);border:2px solid var(--hl-text);border-radius:14px;padding:16px;text-align:center;animation:wrongShake .4s ease-out}
+
+@media(max-width:600px){
+  .hud-score{font-size:22px}
+  .ev-title{font-size:21px;padding-right:100px}
+  .p1card .chdr span{font-size:17px}
+  .p1card .cbdy{font-size:15px;padding:12px 14px}
+  .pile-wrap{width:150px;height:210px}
+  .hand-card{width:108px;height:165px}
+  .hand-container{height:190px}
+  .hand-card .hc-img{height:55px}
+  .stat-chip{min-width:98px}
+  .stat-chip-val{font-size:13px}
+  .ev-title{font-size:20px}
+  .btn-play{font-size:15px;padding:15px}
+  .funnel-grid{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body class="game">
-<div id="app" style="max-width:960px;margin:0 auto;padding:16px 12px;min-height:100vh"></div>
+<div id="app" style="max-width:960px;margin:0 auto;padding:14px 14px;min-height:100vh"></div>
 <script src="js/translations.js"></script>
 <script src="js/shared.js"></script>
 <script src="js/game-data.js"></script>
@@ -44,7 +196,7 @@
 const $=document.getElementById('app');
 let pg='tut',tutStep=0;
 // P1 state
-let p1deck=[],p1ci=0,p1drawn=null,p1sel=null,p1done=false,p1ok=null,p1tokens=0,p1results=[],p1placed={};
+let p1deck=[],p1ci=0,p1drawn=null,p1sel=null,p1done=false,p1ok=null,p1tokens=0,p1results=[],p1completed=[],p1placed={};
 // P2 state
 let p2table=[],p2hand=[],p2aDeck=[],p2eDeck=[],p2selA=null,p2selE=null,p2resolving=false,p2conv=0,p2fail=0,p2log=[],p2round=0,p2redraws=0;
 
@@ -59,176 +211,366 @@ function render(){window.scrollTo(0,0);
   else if(pg==='p2sum')rP2Sum();
 }
 
-// ============================================================
-// PHASE 1 TUTORIAL
-// ============================================================
+// ─── helpers ──────────────────────────────────────────────────────────
+function hudHTML(scoreVal, scoreLabel, scoreSubLabel){
+  return `<div class="hud">
+    <div class="hud-left">
+      <div class="hud-coin"></div>
+      <div>
+        <div class="hud-score">${scoreVal}</div>
+        <div class="hud-sub">${scoreSubLabel||''}</div>
+      </div>
+    </div>
+    <div class="hud-avatar">🎯</div>
+  </div>`;
+}
+
+function statChipHTML(icon, label, value){
+  return `<div class="stat-chip">
+    <div class="stat-chip-icon">${icon}</div>
+    <div class="stat-chip-info">
+      <div class="stat-chip-lbl">${label}</div>
+      <div class="stat-chip-val">${value}</div>
+    </div>
+  </div>`;
+}
+
+function intensityColor(level){
+  if(level>=6)return '#c0392b';
+  if(level>=4)return '#e67e22';
+  return '#27ae60';
+}
+function intensityLabel(level){
+  if(level>=6)return 'HIGH';
+  if(level>=4)return 'MEDIUM';
+  return 'LOW';
+}
+
+// ─── TUTORIAL ─────────────────────────────────────────────────────────
 function rTut(){
   const ts=[
-    {t:t('p1_tut1_title'),d:t('p1_tut1_text'),ic:"\u{1F454}"},
-    {t:t('p1_tut2_title'),d:t('p1_tut2_text'),ic:"\u{1F3AE}"},
-    {t:t('p1_tut3_title'),d:t('p1_tut3_text'),ic:"\u{1F4CA}"},
+    {t:t('p1_tut1_title'),d:t('p1_tut1_text'),ic:'♠'},
+    {t:t('p1_tut2_title'),d:t('p1_tut2_text'),ic:'🎯'},
+    {t:t('p1_tut3_title'),d:t('p1_tut3_text'),ic:'⚡'},
   ];
   const s=ts[tutStep];
-  const dots=ts.map((_,i)=>`<div style="width:8px;height:8px;border-radius:4px;display:inline-block;margin:0 3px;background:${i<=tutStep?'#1a8fb8':'#1a3a5c'}"></div>`).join('');
+  const dots=ts.map((_,i)=>`<div style="width:8px;height:8px;border-radius:50%;display:inline-block;margin:0 4px;background:${i===tutStep?'var(--game-gold)':'rgba(255,255,255,.2)'};transition:background .3s"></div>`).join('');
   $.innerHTML=`<div style="display:flex;align-items:center;justify-content:center;min-height:80vh;padding:20px">
-    <div style="max-width:420px;width:100%;background:linear-gradient(160deg,#1a3a2a,#0d2e1a);border-radius:20px;border:2px solid #3a7a4e;padding:32px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:fadeUp .4s">
-      <div style="font-size:52px;margin-bottom:12px">${s.ic}</div>
-      <h2 class="hf" style="font-size:24px;color:#e8dcc8;margin-bottom:12px">${s.t}</h2>
-      <p class="bf" style="font-size:16px;line-height:1.8;color:var(--fg-dim);white-space:pre-line;margin-bottom:24px">${s.d}</p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-        <button class="btn btn-ghost" onclick="startP1()">${t('skip')}</button>
-        <button class="btn btn-g" onclick="tutNext()">${tutStep<2?t('next')+' \u2192':t('lets_play')+' \u2192'}</button>
-      </div>
-      <div style="margin-top:16px">${dots}</div>
+    <div style="max-width:400px;width:100%;background:#0d1f10;border-radius:22px;border:1px solid rgba(255,255,255,.12);padding:32px 28px;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.7);animation:fadeUp .4s">
+      <div style="width:64px;height:64px;border-radius:16px;background:rgba(255,213,79,.15);border:1.5px solid rgba(255,213,79,.3);display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 18px">${s.ic}</div>
+      <h2 class="hf" style="font-size:22px;color:#e8dcc8;margin-bottom:10px">${s.t}</h2>
+      <p class="bf" style="font-size:15px;line-height:1.8;color:var(--fg-dim);white-space:pre-line;margin-bottom:24px">${s.d}</p>
+      <button class="btn-play" onclick="tutNext()" style="margin-bottom:12px">${tutStep<2?t('next')+' →':t('lets_play')+' →'}</button>
+      <div><button onclick="startP1()" style="background:none;border:none;color:var(--game-fg-dim);font-size:13px;cursor:pointer;padding:4px 8px;text-decoration:underline;text-underline-offset:3px">${t('skip')}</button></div>
+      <div style="margin-top:14px">${dots}</div>
     </div>
   </div>`;
 }
 
-function startP1(){tutStep=0;p1deck=shuffle(P1_CARDS);p1ci=0;p1tokens=0;p1results=[];p1placed={};pg='p1';render();}
+function startP1(){tutStep=0;p1deck=shuffle(P1_CARDS);p1ci=0;p1tokens=0;p1results=[];p1completed=[];p1placed={};pg='p1';render();}
 function tutNext(){if(tutStep<2){tutStep++;render();}else{startP1();}}
 window.p1Next=function(){
-  if(p1ci>=p1deck.length-1){pg='p1sum';render();}
-  else{p1ci++;p1drawn=null;p1sel=null;p1done=false;p1ok=null;render();}
+  p1drawn=null;p1sel=null;p1done=false;p1ok=null;
+  if(p1completed.length>=p1deck.length){pg='p1sum';render();}
+  else{render();}
 };
 
-// ============================================================
-// PHASE 1 PLAY
-// ============================================================
-function rP1(){
-  if(!p1deck.length){p1deck=shuffle(P1_CARDS);p1ci=0;}
-  const card=p1deck[p1ci],left=p1deck.length-p1ci,total=p1deck.length;
-  const mentorIdx=Math.min(Math.floor(p1ci/2),P1_MENTOR.length-1);
-  const pips=p1deck.map((_,i)=>`<div style="width:12px;height:5px;border-radius:3px;display:inline-block;margin:0 2px;background:${i<p1results.length?(p1results[i].ok?'#1a8fb8':'var(--hl-text)'):i===p1ci?'var(--game-gold)':'rgba(255,255,255,.1)'}"></div>`).join('');
-  const funnel=P1_STAGES.map((st,i)=>{
+// ─── PHASE 1 PLAY ─────────────────────────────────────────────────────
+// Build funnel button list HTML (shared by rP1 and p1SelectCard)
+function _p1FunnelButtons(enabled){
+  return P1_STAGES.map(st=>{
     const pc=p1placed[st.id];
-    const btn=`<button class="fstage" id="fb_${st.id}" disabled onclick="p1Pick('${st.id}')">
-      ${pc?`<div style="position:absolute;top:-7px;right:-7px;background:${st.color};color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 3px">${pc}</div>`:''}
-      <span style="font-size:26px">${st.icon}</span>
-      <span style="font-size:12px;font-weight:700;color:var(--game-text);white-space:nowrap;line-height:1.3;text-align:center">${st.label()}</span>
+    return `<button class="fstage" id="fb_${st.id}" ${enabled?'':'disabled'} onclick="p1Pick('${st.id}')" style="--stage-c:${st.color}">
+      ${pc?`<div class="fs-count">${pc}</div>`:''}
+      <div class="fs-dot" style="background:${st.color}"></div>
+      <span class="fs-name">${st.label()}</span>
     </button>`;
-    return i<P1_STAGES.length-1?btn+`<span class="fstage-sep">›</span>`:btn;
   }).join('');
-
-  $.innerHTML=`<div class="section">
-    ${progressBar(35+(p1ci/total)*15,'Phase 1: Card '+(p1ci+1)+' of '+total,'linear-gradient(90deg,#2E86AB,#44803F)')}
-    <div class="hud"><span style="font-size:20px">\u{1FA99}</span><div style="flex:1"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span class="mono" style="font-size:13px;color:var(--game-fg-dim)">${t('lead_tokens')}</span><span class="mono" style="font-size:16px;font-weight:700;color:var(--game-gold)">${p1tokens}/${total}</span></div><div style="height:8px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden"><div style="width:${(p1tokens/total)*100}%;height:100%;background:linear-gradient(90deg,var(--game-gold-dim),var(--game-gold));border-radius:4px;transition:width .5s"></div></div></div></div>
-    <div class="mentor"><div class="av">\u{1F454}</div><div class="bf" style="font-size:15px;line-height:1.65;color:var(--hl-text)">${P1_MENTOR[mentorIdx]()}</div></div>
-    <div style="display:flex;flex-direction:column;align-items:center;gap:16px">
-      <div id="p1table" style="width:100%;display:flex;justify-content:center">
-        <div class="pile" onclick="p1Draw()"><div class="mono" style="font-size:13px;color:#4a8a5e;letter-spacing:3px;text-transform:uppercase;font-weight:700;margin-bottom:10px">${t('draw')}</div><img src="img/card_back.png" alt="" style="width:80px;height:112px;border-radius:8px;object-fit:cover;box-shadow:3px 3px 12px rgba(0,0,0,.5),6px 6px 0 rgba(0,0,0,.2)"><div class="mono" style="position:absolute;bottom:12px;font-size:14px;color:#3a7a4e">${left} ${t('left')}</div></div>
-      </div>
-      <div id="p1confirm" style="display:none;width:100%;max-width:400px;text-align:center"></div>
-      <div style="width:100%;background:rgba(0,0,0,.25);border-radius:16px;padding:16px 12px;border:1px solid rgba(255,255,255,.07)">
-        <h3 class="hf" style="font-size:14px;color:var(--fg-dim);text-align:center;margin-bottom:14px;letter-spacing:2px;text-transform:uppercase">\u{1F4CA} ${t('sales_funnel')}</h3>
-        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;justify-content:center">${funnel}</div>
-        <p id="p1prompt" style="text-align:center;font-size:13px;color:var(--game-fg-vdim);margin-top:14px;font-style:italic">${t('draw_to_begin')}</p>
-      </div>
-    </div>
-    <div style="text-align:center;margin-top:16px">${pips}</div>
+}
+// Build the right-panel funnel inner HTML
+function _p1RightPanelHTML(enabled){
+  return `<div style="background:rgba(0,0,0,.22);border-radius:14px;padding:10px 10px 8px;border:1px solid rgba(255,255,255,.06)">
+    <h3 class="hf" style="font-size:11px;color:var(--fg-dim);text-align:center;margin-bottom:10px;letter-spacing:2px;text-transform:uppercase">📊 ${t('sales_funnel')}</h3>
+    <div class="funnel-grid" id="p1-funnel-grid">${_p1FunnelButtons(enabled)}</div>
+    <p id="p1prompt" style="text-align:center;font-size:11px;color:var(--game-fg-vdim);margin-top:8px;font-style:italic">${enabled?'↑ '+t('drag_or_tap'):''}</p>
   </div>`;
 }
 
+function rP1(){
+  if(!p1deck.length){p1deck=shuffle(P1_CARDS);p1ci=0;}
+  const total=p1deck.length;
+  const sortedCount=p1completed.length;
+
+  // 5×2 card grid — IDs on every cell for targeted updates
+  const gridCards=p1deck.map((card,i)=>{
+    const isDone=p1completed.includes(card.id);
+    const isActive=p1drawn&&p1drawn.id===card.id;
+    const st=P1_STAGES.find(s=>s.id===card.stage);
+    if(isDone){
+      return `<div class="p1gc done-ok" id="p1gc-${i}">
+        <div class="gc-back" style="background:url('${card.img}') center/cover;width:100%;height:100%"></div>
+        <div class="gc-result-overlay">
+          <div class="gc-result-icon">✓</div>
+          <div class="gc-stage-dot" style="background:${st.color}"></div>
+        </div>
+        <div class="gc-num">${i+1}</div>
+      </div>`;
+    } else if(isActive){
+      return `<div class="p1gc active" id="p1gc-${i}">
+        <img class="gc-back" src="img/card_back.png" alt="">
+        <div class="gc-num">${i+1}</div>
+      </div>`;
+    } else {
+      return `<div class="p1gc" id="p1gc-${i}" onclick="p1SelectCard(${i})">
+        <img class="gc-back" src="img/card_back.png" alt="">
+        <div class="gc-num">${i+1}</div>
+      </div>`;
+    }
+  }).join('');
+
+  const progressPct=35+(sortedCount/total)*15;
+  const cardSelected=!!p1drawn;
+  const funnelEnabled=cardSelected&&!p1done;
+
+  // Always render the persistent split layout — left side shows placeholder until a card is chosen
+  $.innerHTML=`<div class="section">
+    ${progressBar(progressPct,'Phase 1: '+sortedCount+' / '+total+' sorted','linear-gradient(90deg,#2E86AB,#44803F)')}
+    ${hudHTML(p1tokens+'/'+total,t('lead_tokens'),'LEAD TOKENS')}
+
+    <div class="p1grid">${gridCards}</div>
+    <p class="p1grid-hint" id="p1-hint">${cardSelected?'← Assign this scenario to a sales funnel stage':'Tap any card to reveal its scenario'}</p>
+
+    <div class="p1-split">
+      <div class="p1-split-left">
+        <div id="p1table">${!cardSelected?`<div style="aspect-ratio:750/1050;background:rgba(255,255,255,.04);border-radius:12px;border:2px dashed rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center"><span style="font-size:28px;opacity:.2">🃏</span></div>`:''}</div>
+      </div>
+      <div class="p1-split-right p1-funnel-compact" id="p1-right">
+        ${_p1RightPanelHTML(funnelEnabled)}
+      </div>
+    </div>
+  </div>`;
+
+  if(cardSelected) p1ShowCard();
+}
+
+// Select a card from the grid by deck index
+window.p1SelectCard=function(idx){
+  if(p1done)return; // mid-confirmation — ignore
+  const card=p1deck[idx];
+  if(p1completed.includes(card.id))return; // already sorted
+  if(p1drawn&&p1drawn.id===card.id)return; // already open
+  
+  const wasDrawn=!!p1drawn;
+  const oldIdx=p1ci;
+
+  p1ci=idx; p1drawn=card; p1sel=null; p1done=false; p1ok=null;
+  S._p1flip=Date.now();
+
+  const tableEl = document.getElementById('p1table');
+  if(tableEl){
+    if(wasDrawn){
+      const oldGridEl=document.getElementById('p1gc-'+oldIdx);
+      if(oldGridEl)oldGridEl.classList.remove('active');
+    }
+    const newGridEl=document.getElementById('p1gc-'+idx);
+    if(newGridEl)newGridEl.classList.add('active');
+
+    const hint=document.getElementById('p1-hint');
+    if(hint)hint.innerText='← Assign this scenario to a sales funnel stage';
+
+    p1ShowCard();
+
+    const right=document.getElementById('p1-right');
+    if(right)right.innerHTML=_p1RightPanelHTML(true);
+  }else{
+    render();
+  }
+};
+
+// Inject the expanded card view into #p1table (called from rP1 after DOM is set)
+function p1ShowCard(){
+  const card=p1drawn;
+  const el=document.getElementById('p1table');
+  if(!el)return;
+  el.innerHTML=`<div id="p1card-el" style="animation:fadeUp .25s; touch-action:none; position:relative; z-index:50; width:100%; height:100%; max-width:100%; aspect-ratio:750/1050; background:#1C3C5A; padding:16px; border-radius:14px; box-sizing:border-box; display:flex; flex-direction:column; box-shadow:0 12px 40px rgba(0,0,0,.65); transform:none; left:0; cursor:grab; pointer-events:auto">
+    <div style="flex: 2; width:100%; border-radius:8px; overflow:hidden;">
+        <img src="${card.img}" style="width:100%; height:100%; object-fit:cover;">
+    </div>
+    <div style="flex: 1; width:100%; display:flex; flex-direction:column; justify-content:center; padding-top:16px; text-align:center;">
+        <h3 style="font-family:'Playfair Display',serif; font-size:26px; color:#4ade80; margin-bottom:12px; font-weight:700; line-height:1.2">${card.title()}</h3>
+        <p style="font-family:'Crimson Text',Georgia,serif; font-size:22px; color:#bbf7d0; line-height:1.4">${card.text()}</p>
+    </div>
+  </div>`;
+
+  const dragEl = document.getElementById('p1card-el');
+  let startX=0, startY=0, currentX=0, currentY=0;
+  let isDragging=false;
+
+  dragEl.addEventListener('pointerdown', e => {
+    if(p1done || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    isDragging = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    dragEl.style.transition = 'none';
+    dragEl.style.zIndex = '100';
+    document.getElementById('p1front-img').style.cursor = 'grabbing';
+    dragEl.setPointerCapture(e.pointerId);
+  });
+
+  dragEl.addEventListener('pointermove', e => {
+    if(!isDragging) return;
+    currentX = e.clientX - startX;
+    currentY = e.clientY - startY;
+    dragEl.style.transform = `translate(${currentX}px, ${currentY}px) rotate(${currentX*0.05}deg)`;
+  });
+
+  dragEl.addEventListener('pointerup', e => {
+    if(!isDragging) return;
+    isDragging = false;
+    dragEl.releasePointerCapture(e.pointerId);
+    if(document.getElementById('p1front-img')) document.getElementById('p1front-img').style.cursor = 'grab';
+    
+    // Hide briefly to find the element underneath
+    dragEl.style.visibility = 'hidden';
+    const dropTarget = document.elementFromPoint(e.clientX, e.clientY);
+    dragEl.style.visibility = 'visible';
+
+    const fstage = dropTarget ? dropTarget.closest('.fstage') : null;
+    if(fstage && !fstage.disabled) {
+      const stageId = fstage.id.replace('fb_', '');
+      p1Pick(stageId);
+    } else {
+      dragEl.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)';
+      dragEl.style.transform = 'translate(0px, 0px) rotate(0deg)';
+      setTimeout(()=>{ if(!isDragging && dragEl) dragEl.style.zIndex = '50'; },300);
+    }
+  });
+}
+
+// Legacy draw — now unused externally but kept for safety
 window.p1Draw=function(){
   if(p1drawn)return;
   const card=p1deck[p1ci]; p1drawn=card; S._p1flip=Date.now();
-  const st=P1_STAGES.find(s=>s.id===card.stage);
-  const hintHTML=p1ci<2&&card.hint?`<div class="chint">\u{1F4A1} <strong>${t('hint_label')}</strong> ${card.hint()}</div>`:'';
-  document.getElementById('p1table').innerHTML=`
-    <div style="width:100%;display:flex;justify-content:center;animation:cardSlideIn .5s ease-out">
-      <div class="p1card" id="p1card-el">
-        <div class="cimg"><img src="${card.img}" alt="${card.title()}" onerror="this.parentElement.style.background='linear-gradient(135deg,${st.color}30,${st.color}10)';this.style.display='none'"></div>
-        <div class="chdr"><span>${card.title()}</span></div>
-        <div class="cbdy">${card.text()}</div>
-        ${hintHTML}
-      </div>
-    </div>`;
-  P1_STAGES.forEach(s=>{const b=document.getElementById('fb_'+s.id);if(b)b.disabled=false;});
-  const pr=document.getElementById('p1prompt');if(pr){pr.style.color='#d4c880';pr.textContent='\u2191 '+t('select_stage');}
+  render();
 };
 
 window.p1Pick=function(id){
   if(p1done||!p1drawn)return;
   p1sel=id;
-  P1_STAGES.forEach(st=>{const b=document.getElementById('fb_'+st.id);if(b){b.style.borderColor=st.id===id?st.color:'#3a5a4a';b.style.background=st.id===id?st.color+'22':'rgba(255,255,255,.04)';b.style.boxShadow=st.id===id?`0 0 16px ${st.color}55`:'none';b.style.transform=st.id===id?'translateY(-4px) scale(1.06)':'';}});
-  const stL=P1_STAGES.find(s=>s.id===id).label();
-  const c=document.getElementById('p1confirm');c.style.display='block';
-  c.innerHTML=`<button class="btn btn-g" onclick="p1Confirm()" style="animation:fadeUp .3s">${t('place_card')} ${stL}</button>`;
+  P1_STAGES.forEach(st=>{
+    const b=document.getElementById('fb_'+st.id);
+    if(b){
+      if(st.id===id){b.style.background=st.color+'28';b.style.borderColor=st.color;b.style.boxShadow=`0 0 14px ${st.color}55`;b.style.transform='translateY(-3px)';}
+      else{b.style.background='rgba(255,255,255,.04)';b.style.borderColor='rgba(255,255,255,.1)';b.style.boxShadow='none';b.style.transform='';}
+    }
+  });
+  p1Confirm(); // Execute categorization immediately (single-tap or drop)
 };
 
 window.p1Confirm=function(){
   if(!p1sel||p1done)return;
   const card=p1drawn,ok=p1sel===card.stage;
-  p1done=true;p1ok=ok;if(ok)p1tokens++;
-  p1results.push({card,chosen:p1sel,ok});
-  p1placed[card.stage]=(p1placed[card.stage]||0)+1;
+  p1done=true;p1ok=ok;
+  
+  // Track first attempt for scoring and summary
+  if(!p1results.find(r=>r.card.id===card.id)){
+    if(ok) p1tokens++;
+    p1results.push({card,chosen:p1sel,ok});
+  }
+  
+  // Track mastery (requires correct placement to stay flipped)
+  if(ok){
+    p1completed.push(card.id);
+    p1placed[card.stage]=(p1placed[card.stage]||0)+1;
+  }
+  
   log('p1_classify',{cardId:card.id,correct:ok,chosen:p1sel,stage:card.stage,ms:Date.now()-(S._p1flip||0)});
   P1_STAGES.forEach(st=>{const b=document.getElementById('fb_'+st.id);if(b)b.disabled=true;});
-  document.getElementById('p1confirm').style.display='none';
+  const confDiv = document.getElementById('p1confirm');
+  if(confDiv) confDiv.style.display='none';
   const cSt=P1_STAGES.find(s=>s.id===card.stage);
-  const last=p1ci>=p1deck.length-1;
+  const last=p1completed.length>=p1deck.length;
   const el=document.getElementById('p1card-el');
   if(!el)return;
-  // Flip out
-  el.style.animation='flipOut .55s ease-in-out forwards';
-  setTimeout(()=>{
-    // Swap to back face
-    el.className='p1card '+(ok?'back-ok':'back-no');
-    el.style.animation='';
-    el.innerHTML=`
-      <div style="background:${ok?'linear-gradient(135deg,#1a8fb8,#15789a)':'linear-gradient(135deg,#c87a2e,#984c37)'};padding:22px 24px;text-align:center">
-        <div style="font-size:44px;margin-bottom:6px">${ok?'\u2705':'\u{1F504}'}</div>
-        <div style="font-family:'Playfair Display',serif;font-size:23px;font-weight:700;color:#fff">${ok?t('lead_token_plus'):t('not_quite')}</div>
+
+  // Shared: update right column with result + next button
+  function showRightPanel(){
+    const rc=document.getElementById('p1-right');
+    if(rc) rc.innerHTML=`<div style="background:rgba(0,0,0,.22);border-radius:14px;padding:12px;border:1px solid rgba(255,255,255,.06);animation:fadeUp .35s">
+      <div class="hf" style="font-size:15px;color:${ok?'#27ae60':'var(--hl-text)'};margin-bottom:8px">${ok?t('lead_token_plus'):t('not_quite')}</div>
+      <p style="font-size:9px;text-transform:uppercase;letter-spacing:1.2px;color:var(--game-fg-vdim);font-weight:600;margin-bottom:5px">${t('correct_stage')}</p>
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:10px">
+        <div style="width:9px;height:9px;border-radius:50%;background:${cSt.color};flex-shrink:0"></div>
+        <span class="hf" style="font-size:14px;color:${cSt.color}">${cSt.label()}</span>
       </div>
-      <div style="padding:20px 22px">
-        <p style="font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#7a8a7a;font-weight:600;margin-bottom:8px">${t('correct_stage')}</p>
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
-          <span style="font-size:26px">${cSt.icon}</span>
-          <span style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:${cSt.color}">${cSt.label()}</span>
+      <p class="bf" style="font-size:12px;line-height:1.6;color:var(--fg-dim);font-style:italic;margin-bottom:12px">${p1Explanation(card.stage)}</p>
+      <button class="btn-play" style="font-size:13px;padding:12px" onclick="p1Next()">${last?t('see_results'):t('next_card')}</button>
+    </div>`;
+  }
+
+  if(ok){
+    // ✅ Correct → flip the card over, reveal with green glow
+    el.style.animation='flipOut .55s ease-in-out forwards';
+    setTimeout(()=>{
+      el.style.animation='';
+      el.innerHTML=`<div style="position:relative;animation:flipIn .5s ease-out forwards;width:100%;height:100%">
+        <div style="width:100%; height:100%; max-width:100%; background:#1C3C5A; padding:16px; border-radius:14px; box-sizing:border-box; display:flex; flex-direction:column; position:relative; transform:none; left:0; box-shadow:0 0 0 4px #2ecc71;">
+          <div style="flex: 2; width:100%; border-radius:8px; overflow:hidden;">
+            <img src="${card.img}" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div style="flex: 1; width:100%; display:flex; flex-direction:column; justify-content:center; padding-top:16px; text-align:center;">
+            <h3 style="font-family:'Playfair Display',serif; font-size:26px; color:#4ade80; margin-bottom:12px; font-weight:700; line-height:1.2">${card.title()}</h3>
+            <p style="font-family:'Crimson Text',Georgia,serif; font-size:22px; color:#bbf7d0; line-height:1.4">${card.text()}</p>
+          </div>
         </div>
-        <p style="font-family:'Crimson Text',serif;font-size:17px;line-height:1.75;color:#2a2a2a">${p1Explanation(card.stage)}</p>
-      </div>
-      <div style="padding:0 22px 22px">
-        <button class="btn btn-ghost" style="width:100%;font-size:16px;padding:13px 0" onclick="p1Next()">${last?t('see_results'):t('next_card')}</button>
+        <div style="position:absolute;inset:0;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(0,60,20,.45)">
+          <span style="font-size:72px;filter:drop-shadow(0 3px 10px rgba(0,0,0,.6))">✅</span>
+        </div>
       </div>`;
-    // Flip in
-    el.style.animation='flipIn .6s ease-out forwards';
-  },560);
+      showRightPanel();
+    },560);
+  } else {
+    // ❌ Incorrect → shake in place, card stays face-up, overlay appended
+    el.style.animation='wrongShake .5s ease-out';
+    setTimeout(()=>{
+      el.style.animation='';
+      el.style.boxShadow='0 0 0 4px #e74c3c, 0 12px 40px rgba(0,0,0,.65)';
+      const overlay=document.createElement('div');
+      overlay.style.cssText='position:absolute;inset:0;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(60,0,0,.5);animation:fadeUp .25s';
+      overlay.innerHTML='<span style="font-size:72px;filter:drop-shadow(0 3px 10px rgba(0,0,0,.6))">❌</span>';
+      el.appendChild(overlay);
+      showRightPanel();
+    },530);
+  }
 };
 
-// ============================================================
-// PHASE 1 SUMMARY
-// ============================================================
+// ─── PHASE 1 SUMMARY ──────────────────────────────────────────────────
 function rP1Sum(){
-  S.p1_tokens=p1tokens;S.p1_results=p1results.map(r=>({id:r.card.id,ok:r.ok,chosen:r.chosen}));saveState();
+  S.p1_tokens=p1tokens;S.p1_results=p1results.map(r=>({id:r.card.id,stage:r.card.stage,ok:r.ok,chosen:r.chosen}));saveState();
   const pct=Math.round((p1tokens/P1_CARDS.length)*100);
-  const rows=p1results.map((r,i)=>{const cs=P1_STAGES.find(s=>s.id===r.card.stage);return `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:${i<p1results.length-1?'1px solid rgba(255,255,255,.06)':'none'};flex-wrap:wrap"><span style="font-size:16px;width:20px">${r.ok?'\u2705':'\u274C'}</span><span style="flex:1;font-size:13px;color:var(--game-fg-dim);min-width:80px">${r.card.title()}</span>${!r.ok?`<span style="font-size:11px;color:var(--hl-text)">You: ${P1_STAGES.find(s=>s.id===r.chosen)?.label()}</span>`:''}<span style="font-size:11px;font-weight:600;color:${cs.color};background:${cs.color}20;padding:2px 8px;border-radius:8px">${cs.label()}</span></div>`;}).join('');
-  $.innerHTML=`<div class="section"><div style="max-width:560px;margin:0 auto;animation:fadeUp .6s">
-    <div style="text-align:center;margin-bottom:24px"><div style="font-size:56px">${pct>=80?'\u{1F3C6}':pct>=50?'\u{1F44D}':'\u{1F4DA}'}</div><h1>${t('p1_complete')}</h1><p style="color:var(--game-fg-dim);font-size:14px;margin-top:8px">${pct>=80?'Excellent!':pct>=50?'Good work! Review below.':'Review below before Phase 2.'}</p></div>
-    <div style="background:rgba(255,255,255,.05);border-radius:14px;padding:16px;margin-bottom:20px"><h3 style="color:var(--game-text);font-size:15px;margin-bottom:12px">${t('results')}</h3>${rows}</div>
-    <div style="text-align:center"><button class="btn btn-g" onclick="pg='p2intro';render()">${t('phase2_btn')}</button></div>
+  const rows=p1results.map((r,i)=>{const cs=P1_STAGES.find(s=>s.id===r.card.stage);return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:${i<p1results.length-1?'1px solid rgba(255,255,255,.06)':'none'};flex-wrap:wrap"><span style="font-size:16px;width:20px">${r.ok?'✅':'❌'}</span><span style="flex:1;font-size:13px;color:var(--game-fg-dim);min-width:80px">${r.card.title()}</span>${!r.ok?`<span style="font-size:11px;color:var(--hl-text)">→ ${P1_STAGES.find(s=>s.id===r.chosen)?.label()}</span>`:''}<span style="font-size:11px;font-weight:600;color:${cs.color};background:${cs.color}20;padding:2px 8px;border-radius:8px">${cs.label()}</span></div>`;}).join('');
+  $.innerHTML=`<div class="section"><div style="max-width:520px;margin:0 auto;animation:fadeUp .6s">
+    <div style="text-align:center;margin-bottom:24px"><div style="font-size:56px">${pct>=80?'🏆':pct>=50?'👍':'📚'}</div><h1 class="hf">${t('p1_complete')}</h1><div style="display:inline-block;margin-top:8px;background:rgba(255,213,79,.15);border:1px solid rgba(255,213,79,.3);border-radius:20px;padding:4px 16px"><span class="hf" style="font-size:22px;color:var(--game-gold)">${p1tokens} / ${P1_CARDS.length}</span></div></div>
+    <div style="background:rgba(255,255,255,.05);border-radius:14px;padding:16px;margin-bottom:20px"><h3 style="color:var(--game-text);font-size:14px;margin-bottom:12px;letter-spacing:.5px">${t('results')}</h3>${rows}</div>
+    <button class="btn-play" onclick="pg='p2intro';render()">${t('phase2_btn')} ⚡</button>
   </div></div>`;
 }
 
-// ============================================================
-// PHASE 2 INTRO
-// ============================================================
+// ─── PHASE 2 INTRO ────────────────────────────────────────────────────
 function rP2Intro(){
   const rules=[t('p2_rule1'),t('p2_rule2'),t('p2_rule3'),t('p2_rule4')];
-  $.innerHTML=`<div class="section"><div style="max-width:520px;margin:30px auto;text-align:center;animation:fadeUp .6s">
-    <div style="font-size:56px;margin-bottom:12px">\u2694\uFE0F</div>
-    <h1>${t('p2_title')}</h1>
-    <p class="bf" style="font-size:16px;line-height:1.8;color:var(--fg-dim);margin-bottom:24px">${t('p2_subtitle')}</p>
-    <div class="panel" style="text-align:left;margin-bottom:24px">
-      <h3 class="hf" style="font-size:16px;color:var(--game-text);margin-bottom:12px">How to Play</h3>
-      ${rules.map((r,i)=>`<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px"><div style="width:28px;height:28px;border-radius:14px;background:linear-gradient(135deg,#15789a,#1a8fb8);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">${i+1}</div><p class="bf" style="font-size:14px;line-height:1.6;color:var(--fg-dim)">${r}</p></div>`).join('')}
+  $.innerHTML=`<div class="section"><div style="max-width:480px;margin:30px auto;text-align:center;animation:fadeUp .6s">
+    <div style="width:72px;height:72px;background:rgba(255,213,79,.15);border:2px solid rgba(255,213,79,.3);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 16px">⚔️</div>
+    <h1 class="hf">${t('p2_title')}</h1>
+    <p class="bf" style="font-size:16px;line-height:1.8;color:var(--fg-dim);margin-bottom:22px">${t('p2_subtitle')}</p>
+    <div style="background:rgba(255,255,255,.05);border-radius:14px;padding:16px;text-align:left;margin-bottom:22px">
+      ${rules.map((r,i)=>`<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px"><div style="width:26px;height:26px;border-radius:13px;background:linear-gradient(135deg,#ffd54f,#f0b429);color:#1a1100;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0">${i+1}</div><p class="bf" style="font-size:14px;line-height:1.6;color:var(--fg-dim)">${r}</p></div>`).join('')}
     </div>
-    <button class="btn btn-g" onclick="p2Start()">${t('start_roleplay')} \u2192</button>
+    <button class="btn-play" onclick="p2Start()">${t('start_roleplay')} ⚡</button>
   </div></div>`;
 }
 
-// ============================================================
-// PHASE 2 PLAY
-// ============================================================
+// ─── PHASE 2 PLAY ─────────────────────────────────────────────────────
 window.p2Start=function(){
   const eD=shuffle(P2_EVENTS),aD=shuffle(P2_ACTIONS);
   p2table=eD.splice(0,3);p2hand=aD.splice(0,4);
@@ -243,72 +585,215 @@ function p2CanPlay(){
 }
 
 function rP2(){
-  p2selA=null;p2selE=null;
   const needsR=p2hand.length>0&&p2table.length>0&&!p2CanPlay();
 
-  const evts=p2table.map(ev=>{const sc=P2_STAGE_COLORS[ev.stage]||'#888';
-    return `<div class="p2ev" id="pe_${ev.id}" onclick="p2PickE('${ev.id}')" style="border:2px solid ${sc}40">
-      ${ev.img?`<div style="width:100%;height:60px;overflow:hidden"><img src="${ev.img}" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.parentElement.style.background='linear-gradient(135deg,${sc}30,${sc}10)';this.style.display='none'"></div>`:''}
-      <div style="background:linear-gradient(135deg,${sc},${sc}cc);padding:8px 12px;display:flex;justify-content:space-between;align-items:center"><span style="color:#fff;font-size:14px;font-weight:700" class="hf">${ev.title()}</span><span class="mono" style="background:rgba(0,0,0,.3);color:#fff;padding:2px 8px;border-radius:8px;font-size:12px;font-weight:700">CP ${ev.cp}</span></div>
-      <div class="bf" style="padding:10px 12px;font-size:13px;line-height:1.5;color:#333">${ev.text()}</div>
-      <div style="padding:0 12px 8px;font-size:11px;color:${sc};font-weight:600;text-transform:uppercase">${ev.stage}</div>
-    </div>`;}).join('');
-
-  const acts=p2hand.map(ac=>{const sc=P2_STAGE_COLORS[ac.stage]||'#888';
-    return `<div class="p2ac" id="pa_${ac.id}" onclick="p2PickA('${ac.id}')">
-      ${ac.img?`<div style="width:100%;height:45px;overflow:hidden"><img src="${ac.img}" style="width:100%;height:100%;object-fit:cover;display:block;opacity:.7" onerror="this.parentElement.style.background='linear-gradient(135deg,${sc}20,${sc}10)';this.style.display='none'"></div>`:''}
-      <div style="padding:8px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--game-accent)"><span style="color:var(--game-text);font-size:13px;font-weight:700">${ac.title()}</span><span class="mono" style="background:${sc}30;color:${sc};padding:2px 8px;border-radius:8px;font-size:12px;font-weight:700">\u26A1${ac.power}</span></div>
-      <div style="padding:8px 12px;font-size:12px;line-height:1.5;color:var(--game-fg-dim)">${ac.text()}</div>
-      <div style="padding:0 12px 8px"><div style="font-size:10px;color:var(--game-fg-vdim);font-style:italic">${ac.tip()}</div><div style="font-size:10px;color:${sc};font-weight:600;margin-top:3px;text-transform:uppercase">${ac.stage}</div></div>
-    </div>`;}).join('');
-
-  $.innerHTML=`<div class="section">
-    ${progressBar(50+(p2round/15)*15,'Phase 2: Round '+p2round,'linear-gradient(90deg,var(--game-gold-dim),var(--game-success))')}
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
-      <h2 class="hf" style="font-size:18px;margin:0">\u2694\uFE0F ${t('p2_title')}</h2>
-      <div style="display:flex;gap:16px;align-items:center">
-        <span>\u2705 <strong class="mono" style="color:var(--game-success)">${p2conv}</strong></span>
-        <span>\u274C <strong class="mono" style="color:var(--hl-text)">${p2fail}</strong></span>
-        <span class="mono" style="font-size:12px;color:var(--game-fg-vdim)">Hand:${p2hand.length} Deck:${p2aDeck.length}</span>
+  // Event cards (compact dark cards)
+  const evts=p2table.map(ev=>{
+    const sc=P2_STAGE_COLORS[ev.stage]||'#888';
+    const ic=intensityColor(ev.cp), il=intensityLabel(ev.cp);
+    const ipct=Math.min(100,Math.round((ev.cp/8)*100));
+    return `<div class="ev-compact" id="pe_${ev.id}" onclick="p2PickE('${ev.id}')">
+      <div class="ec-badge" style="background:${sc}22;color:${sc};border:1px solid ${sc}44">${ev.stage.toUpperCase()}</div>
+      <div class="ec-title">${ev.title()}</div>
+      <div class="ec-body">${ev.text()}</div>
+      <div class="ec-footer">
+        <div class="ec-cp" style="color:${ic}">CP: ${ev.cp}</div>
+        <div class="ec-bar"><div class="ec-bar-fill" style="width:${ipct}%;background:${ic}"></div></div>
+        <div style="font-size:9px;font-weight:700;letter-spacing:.8px;color:${ic};text-transform:uppercase;font-family:'Source Sans 3',sans-serif">${il}</div>
       </div>
+    </div>`;
+  }).join('');
+
+  // Fan hand of action cards
+  const n=p2hand.length, positions=p2hand.map((ac,i)=>{
+    const mid=(n-1)/2, off=i-mid;
+    const angle=off*9;
+    const lift=Math.sin(i/(n-1||1)*Math.PI)*28;
+    const leftPct=n<=1?35:(i/(n-1))*Math.min(72,100-(125/430*100));
+    const sc=P2_STAGE_COLORS[ac.stage]||'#888';
+    const suits=['♠','♣','♥','♦'];
+    const suit=suits[i%suits.length];
+    return `<div class="hand-card" id="pa_${ac.id}"
+      style="left:${leftPct}%;transform:rotate(${angle}deg) translateY(${-lift}px)"
+      onclick="p2PickA('${ac.id}')">
+      <div class="hc-img" style="background:linear-gradient(135deg,${sc}55,${sc}28)">
+        ${ac.img?`<img src="${ac.img}" alt="" onerror="this.style.display='none'">`:''}
+        <div class="hc-suit">${suit}</div>
+        <div class="hc-power">⚡${ac.power}</div>
+      </div>
+      <div class="hc-title">${ac.title()}</div>
+      <div class="hc-desc">${ac.text()}</div>
+      <div class="hc-footer"><div class="hc-cost">PWR: <b>${ac.power}</b></div></div>
+    </div>`;
+  }).join('');
+
+  $.innerHTML=`<div class="section" style="position:relative">
+    ${progressBar(50+(p2round/15)*15,'Phase 2: Round '+p2round,'linear-gradient(90deg,var(--game-gold-dim),var(--game-success))')}
+    ${hudHTML(p2conv+' conv','',`${p2conv} WINS · ${p2fail} FAILS · RND ${p2round}`)}
+
+    <div style="display:flex;align-items:center;gap:8px;margin:20px 0 14px">
+      <div style="flex:1;height:1px;background:rgba(255,255,255,.08)"></div>
+      <div style="font-size:10px;color:var(--game-fg-vdim);text-transform:uppercase;letter-spacing:2px;white-space:nowrap">📋 ${t('customer_challenges')}</div>
+      <div style="flex:1;height:1px;background:rgba(255,255,255,.08)"></div>
     </div>
-    <div class="mono" style="font-size:12px;color:var(--game-fg-vdim);text-transform:uppercase;letter-spacing:2px;text-align:center;margin-bottom:8px">\u{1F4CB} ${t('customer_challenges')}</div>
-    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:12px">${evts}</div>
-    <div id="p2mid" style="text-align:center;margin:12px 0">${needsR
-      ?`<div style="background:rgba(232,137,12,.12);border:1px solid rgba(232,137,12,.3);border-radius:14px;padding:16px;max-width:400px;margin:0 auto 12px"><div style="font-size:16px;color:var(--hl-text);font-weight:700;margin-bottom:4px">\u26A0\uFE0F ${t('no_winning_move')}</div><p class="bf" style="font-size:13px;color:var(--hl-text);line-height:1.6">${t('no_move_text')}</p></div><button class="btn btn-gold" onclick="p2Redraw()">${t('redraw_hand')}</button>`
-      :`<span style="font-size:13px;color:var(--game-fg-vdim);font-style:italic">\u2193 ${t('select_action')}</span>`}</div>
-    <div class="mono" style="font-size:12px;color:var(--game-fg-vdim);text-transform:uppercase;letter-spacing:2px;text-align:center;margin-bottom:8px">♠ ${t('your_hand')}</div>
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">${acts}</div>
+    <div class="ev-row">${evts}</div>
+
+    <div id="p2mid" style="text-align:center;margin:16px 0 20px;min-height:36px;display:flex;align-items:center;justify-content:center;flex-direction:column">${needsR
+      ?`<div style="background:rgba(232,137,12,.12);border:1px solid rgba(232,137,12,.3);border-radius:14px;padding:12px;margin-bottom:12px;width:100%"><div style="font-size:14px;color:var(--hl-text);font-weight:700;margin-bottom:3px">⚠️ ${t('no_winning_move')}</div><p class="bf" style="font-size:12px;color:var(--hl-text)">${t('no_move_text')}</p></div><button class="btn btn-gold" style="border-radius:12px" onclick="p2Redraw()">${t('redraw_hand')}</button>`
+      :`<p style="font-family:'Crimson Text';font-style:italic;font-size:16px;color:var(--game-fg-dim)">${t('select_action')}</p>`}</div>
+
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+      <div style="flex:1;height:1px;background:rgba(255,255,255,.08)"></div>
+      <div style="font-size:10px;color:var(--game-fg-vdim);text-transform:uppercase;letter-spacing:2px;white-space:nowrap">♠ ${t('your_hand')}</div>
+      <div style="flex:1;height:1px;background:rgba(255,255,255,.08)"></div>
+    </div>
+    <div class="hand-container" style="margin-bottom:12px">${positions}</div>
+
+    <div style="margin-top:24px">
+      <button class="btn-play" id="play-btn" disabled onclick="p2PlayConfirm()">
+        <span>${t('play_card')}</span><span class="play-icon">⚡</span>
+      </button>
+    </div>
+
+    <div class="p2-score-strip" style="margin-top:24px;margin-bottom:20px">
+      <div class="sc-item"><div class="sc-val" style="color:#27ae60">${p2conv}</div><div class="sc-lbl">${t('converted')}</div></div>
+      <div class="sc-div"></div>
+      <div class="sc-item"><div class="sc-val" style="color:var(--hl-text)">${p2fail}</div><div class="sc-lbl">${t('failed')}</div></div>
+      <div class="sc-div"></div>
+      <div class="sc-item"><div class="sc-val" style="color:var(--game-gold)">${p2round}</div><div class="sc-lbl">ROUND</div></div>
+    </div>
+    <div id="p2hud" class="p2-hud"></div>
   </div>`;
 }
 
 window.p2PickA=function(id){
   if(p2resolving)return;
   const ac=p2hand.find(c=>c.id===id);
-  p2selA=p2selA?.id===id?null:ac;p2selE=null;
-  p2hand.forEach(c=>{const el=document.getElementById('pa_'+c.id);if(el){el.className='p2ac'+(c.id===id&&p2selA?' sel':'');}});
-  p2table.forEach(c=>{const el=document.getElementById('pe_'+c.id);if(el){el.className='p2ev'+(p2selA?' pick':'');}});
+  p2selA=p2selA?.id===id?null:ac;
+  p2selE=null;
+
+  // Update hand visuals
+  const n=p2hand.length;
+  p2hand.forEach((c,i)=>{
+    const el=document.getElementById('pa_'+c.id);
+    if(!el)return;
+    const mid=(n-1)/2, off=i-mid;
+    const angle=off*9;
+    const lift=Math.sin(i/(n-1||1)*Math.PI)*28;
+    if(c.id===id&&p2selA){
+      el.style.transform=`rotate(${angle}deg) translateY(${-lift-24}px)`;
+    } else {
+      el.style.transform=`rotate(${angle}deg) translateY(${-lift}px)`;
+    }
+    el.className='hand-card'+(c.id===id&&p2selA?' sel':'');
+  });
+
+  // Reset event selection
+  p2table.forEach(c=>{
+    const el=document.getElementById('pe_'+c.id);
+    if(el){el.className='ev-compact'+(p2selA?' pick':'');}
+  });
+
   const mid=document.getElementById('p2mid');
-  mid.innerHTML=p2selA?`<span style="font-size:13px;color:#d4c880">\u2191 ${t('select_target')}</span>`:`<span style="font-size:13px;color:var(--game-fg-vdim);font-style:italic">\u2193 ${t('select_action')}</span>`;
+  if(mid){
+    if(p2selA&&p2selE){
+      const a=p2selA,e=p2selE,match=a.stage===e.stage;
+      mid.innerHTML=`<div style="font-size:12px;color:var(--fg-dim);background:rgba(255,255,255,.05);border-radius:10px;padding:10px 14px;display:inline-block;margin-bottom:0">
+        <strong>${a.title()}</strong> (⚡${a.power}${match?'<span style="color:var(--game-gold)"> +2</span>':''}) vs <strong>${e.title()}</strong> (CP ${e.cp})${match?'<br><span style="font-size:11px;color:var(--game-gold)">✨ Stage match bonus!</span>':''}
+      </div>`;
+    }else if(p2selA){
+      mid.innerHTML=`<p style="font-family:'Crimson Text';font-style:italic;font-size:16px;color:#d4c880">↑ ${t('select_target')}</p>`;
+    }else if(p2selE){
+      mid.innerHTML=`<p style="font-family:'Crimson Text';font-style:italic;font-size:16px;color:#d4c880">↓ Select action</p>`;
+    }else{
+      mid.innerHTML=`<p style="font-family:'Crimson Text';font-style:italic;font-size:16px;color:var(--game-fg-dim)">${t('select_action')}</p>`;
+    }
+  }
+  const btn=document.getElementById('play-btn');
+  if(btn)btn.disabled=!p2selA||!p2selE;
+
+  const hud=document.getElementById('p2hud');
+  if(hud){
+    if(p2selA){
+      hud.innerHTML=`<div class="p2-hud-title">${p2selA.title()}</div>
+                     <div class="p2-hud-text">${p2selA.text()}</div>
+                     ${p2selA.tip?`<div class="p2-hud-tip">💡 ${p2selA.tip()}</div>`:''}`;
+      hud.classList.add('visible');
+    }else if(p2selE){
+      hud.innerHTML=`<div class="p2-hud-title">${p2selE.title()}</div>
+                     <div class="p2-hud-text">${p2selE.text()}</div>
+                     <div class="p2-hud-tip" style="border-left-color:var(--hl-text);color:#ccc">⚡ Challenge Power: ${p2selE.cp}</div>`;
+      hud.classList.add('visible');
+    }else{
+      hud.classList.remove('visible');
+    }
+  }
 };
 
 window.p2PickE=function(id){
-  if(!p2selA||p2resolving)return;
-  p2selE=p2table.find(c=>c.id===id);
-  p2table.forEach(c=>{const el=document.getElementById('pe_'+c.id);if(el){el.className='p2ev pick'+(c.id===id?' sel':'');}});
-  const a=p2selA,e=p2selE,match=a.stage===e.stage;
+  if(p2resolving)return;
+  const ev=p2table.find(c=>c.id===id);
+  p2selE=p2selE?.id===id?null:ev;
+  
+  p2table.forEach(c=>{
+    const el=document.getElementById('pe_'+c.id);
+    if(el)el.className='ev-compact'+(p2selA?' pick':'')+(c.id===id&&p2selE?' sel':'');
+  });
+
   const mid=document.getElementById('p2mid');
-  mid.innerHTML=`<div style="font-size:13px;color:var(--fg-dim);margin-bottom:6px"><strong>${a.title()}</strong> (\u26A1${a.power}${match?'<span style="color:var(--game-gold)"> +2</span>':''}) vs <strong>${e.title()}</strong> (CP ${e.cp})</div><button class="btn btn-gold" onclick="p2Play()" style="animation:bounce 1.5s infinite">${t('play_card')}</button>`;
+  if(mid){
+    if(p2selA&&p2selE){
+      const a=p2selA,e=p2selE,match=a.stage===e.stage;
+      mid.innerHTML=`<div style="font-size:12px;color:var(--fg-dim);background:rgba(255,255,255,.05);border-radius:10px;padding:10px 14px;display:inline-block;margin-bottom:0">
+        <strong>${a.title()}</strong> (⚡${a.power}${match?'<span style="color:var(--game-gold)"> +2</span>':''}) vs <strong>${e.title()}</strong> (CP ${e.cp})${match?'<br><span style="font-size:11px;color:var(--game-gold)">✨ Stage match bonus!</span>':''}
+      </div>`;
+    }else if(p2selA){
+      mid.innerHTML=`<p style="font-family:'Crimson Text';font-style:italic;font-size:16px;color:#d4c880">↑ ${t('select_target')}</p>`;
+    }else if(p2selE){
+      mid.innerHTML=`<p style="font-family:'Crimson Text';font-style:italic;font-size:16px;color:#d4c880">↓ Select action</p>`;
+    }else{
+      mid.innerHTML=`<p style="font-family:'Crimson Text';font-style:italic;font-size:16px;color:var(--game-fg-dim)">${t('select_action')}</p>`;
+    }
+  }
+  
+  const btn=document.getElementById('play-btn');
+  if(btn)btn.disabled=!p2selA||!p2selE;
+
+  const hud=document.getElementById('p2hud');
+  if(hud){
+    if(p2selE){
+      hud.innerHTML=`<div class="p2-hud-title">${p2selE.title()}</div>
+                     <div class="p2-hud-text">${p2selE.text()}</div>
+                     <div class="p2-hud-tip" style="border-left-color:var(--hl-text);color:#ccc">⚡ Challenge Power: ${p2selE.cp}</div>`;
+      hud.classList.add('visible');
+    }else if(p2selA){
+      hud.innerHTML=`<div class="p2-hud-title">${p2selA.title()}</div>
+                     <div class="p2-hud-text">${p2selA.text()}</div>
+                     ${p2selA.tip?`<div class="p2-hud-tip">💡 ${p2selA.tip()}</div>`:''}`;
+      hud.classList.add('visible');
+    }else{
+      hud.classList.remove('visible');
+    }
+  }
 };
 
-window.p2Play=function(){
+window.p2PlayConfirm=function(){
   if(!p2selA||!p2selE||p2resolving)return;
   p2resolving=true;
   const a=p2selA,e=p2selE,match=a.stage===e.stage;
   const tp=a.power+(match?P2_MATCH_BONUS:0),win=tp>e.cp;
+  const btn=document.getElementById('play-btn');
+  if(btn)btn.disabled=true;
+
   const mid=document.getElementById('p2mid');
-  mid.innerHTML=`<div style="background:${win?'rgba(21,120,154,.15)':'rgba(232,137,12,.15)'};border:2px solid ${win?'#1a8fb8':'var(--hl-text)'};border-radius:14px;padding:16px;animation:${win?'convertPulse 1s':'wrongShake .4s'} ease-out;text-align:center"><div style="font-size:20px;margin-bottom:4px">${win?t('lead_converted'):t('not_enough')}</div><div style="font-size:14px;color:var(--fg-dim)"><strong>${a.title()}</strong> (\u26A1${a.power}${match?' +2':''} = ${tp}) vs <strong>${e.title()}</strong> (CP ${e.cp})</div>${match?`<div style="font-size:12px;color:var(--game-gold);margin-top:4px">${t('strategy_match')}</div>`:''}</div>`;
-  p2log.push({action:a.id,event:e.id,win,match,tp,cp:e.cp,round:p2round});
+  if(mid)mid.innerHTML=`<div class="${win?'result-win':'result-lose'}">
+    <div style="font-size:22px;margin-bottom:6px">${win?'💰':' 😤'}</div>
+    <div style="font-size:17px;font-weight:700;color:${win?'#27ae60':'var(--hl-text)'};margin-bottom:4px">${win?t('lead_converted'):t('not_enough')}</div>
+    <div style="font-size:13px;color:var(--fg-dim)"><strong>${a.title()}</strong> (⚡${a.power}${match?' +2':''} = ${tp}) vs <strong>${e.title()}</strong> (CP ${e.cp})</div>
+    ${match?`<div style="font-size:11px;color:var(--game-gold);margin-top:4px">${t('strategy_match')}</div>`:''}
+  </div>`;
+
+  p2log.push({action:a.id,event:e.id,win,match,tp,cp:e.cp,round:p2round,as:a.stage,es:e.stage});
   if(win)p2conv++;else p2fail++;
   log('p2_play',{action:a.id,event:e.id,win,match,power:tp,cp:e.cp});
 
@@ -320,8 +805,11 @@ window.p2Play=function(){
     p2round++;p2resolving=false;
     if(p2hand.length===0||p2table.length===0){log('p2_complete',{converted:p2conv,failed:p2fail,redraws:p2redraws});pg='p2sum';render();}
     else{render();}
-  },1500);
+  },1600);
 };
+
+// keep old alias
+window.p2Play=window.p2PlayConfirm;
 
 window.p2Redraw=function(){
   p2aDeck=shuffle([...p2aDeck,...p2hand]);
@@ -329,9 +817,7 @@ window.p2Redraw=function(){
   p2redraws++;log('p2_redraw',{redraws:p2redraws});render();
 };
 
-// ============================================================
-// PHASE 2 SUMMARY
-// ============================================================
+// ─── PHASE 2 SUMMARY ──────────────────────────────────────────────────
 function rP2Sum(){
   S.p2_log=p2log;S.p2_converted=p2conv;S.p2_redraws=p2redraws;saveState();
   const total=p2conv+p2fail,pct=total>0?Math.round((p2conv/total)*100):0;
@@ -339,21 +825,33 @@ function rP2Sum(){
   const rows=p2log.map((l,i)=>{
     const aCard=P2_ACTIONS.find(a=>a.id===l.action),eCard=P2_EVENTS.find(e=>e.id===l.event);
     const esc=P2_STAGE_COLORS[eCard?.stage]||'#888';
-    return `<div style="padding:8px 0;border-bottom:${i<p2log.length-1?'1px solid rgba(255,255,255,.06)':'none'}"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:14px">${l.win?'\u2705':'\u274C'}</span><span style="font-size:13px;color:var(--fg-dim);font-weight:600">${aCard?.title()}</span><span style="font-size:12px;color:var(--game-fg-vdim)">vs</span><span style="font-size:13px;font-weight:600;color:${esc}">${eCard?.title()}</span>${l.match?'<span style="font-size:10px;background:rgba(255,215,0,.15);color:var(--game-gold);padding:2px 6px;border-radius:6px;font-weight:700">+2</span>':''}</div><div style="font-size:11px;color:var(--game-fg-vdim);margin-top:2px;margin-left:26px">\u26A1${l.tp} vs CP ${l.cp} \u2192 ${l.win?'Converted':'Failed'}</div></div>`;}).join('');
+    return `<div style="padding:8px 0;border-bottom:${i<p2log.length-1?'1px solid rgba(255,255,255,.06)':'none'}"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:14px">${l.win?'✅':'❌'}</span><span style="font-size:13px;color:var(--fg-dim);font-weight:600">${aCard?.title()}</span><span style="font-size:12px;color:var(--game-fg-vdim)">vs</span><span style="font-size:13px;font-weight:600;color:${esc}">${eCard?.title()}</span>${l.match?'<span style="font-size:10px;background:rgba(255,215,0,.15);color:var(--game-gold);padding:2px 6px;border-radius:6px;font-weight:700">+2</span>':''}</div><div style="font-size:11px;color:var(--game-fg-vdim);margin-top:2px;margin-left:22px">⚡${l.tp} vs CP ${l.cp} → ${l.win?'Converted':'Failed'}</div></div>`;
+  }).join('');
 
-  $.innerHTML=`<div class="section"><div style="max-width:560px;margin:0 auto;animation:fadeUp .6s">
-    <div style="text-align:center;margin-bottom:24px"><div style="font-size:56px">${pct>=70?'\u{1F3C6}':pct>=40?'\u{1F4AA}':'\u{1F4DA}'}</div><h1>${t('p2_complete')}</h1>
-      <div style="display:flex;justify-content:center;gap:20px;margin:16px 0;flex-wrap:wrap">
-        <div style="text-align:center"><div class="mono" style="font-size:32px;font-weight:700;color:var(--game-success)">${p2conv}</div><div style="font-size:12px;color:var(--fg-dim)">${t('converted')}</div></div>
-        <div style="text-align:center"><div class="mono" style="font-size:32px;font-weight:700;color:var(--hl-text)">${p2fail}</div><div style="font-size:12px;color:var(--fg-dim)">${t('failed')}</div></div>
-        <div style="text-align:center"><div class="mono" style="font-size:32px;font-weight:700;color:var(--game-gold)">${matches}</div><div style="font-size:12px;color:var(--fg-dim)">${t('match_bonus')}</div></div>
-        <div style="text-align:center"><div class="mono" style="font-size:32px;font-weight:700;color:#c87a1e">${p2redraws}</div><div style="font-size:12px;color:var(--fg-dim)">${t('redraws')}</div></div>
+  $.innerHTML=`<div class="section"><div style="max-width:520px;margin:0 auto;animation:fadeUp .6s">
+    <div style="text-align:center;margin-bottom:22px">
+      <div style="font-size:52px">${pct>=70?'🏆':pct>=40?'💪':'📚'}</div>
+      <h1 class="hf">${t('p2_complete')}</h1>
+      <div style="display:flex;justify-content:center;gap:16px;margin:16px 0;flex-wrap:wrap">
+        <div style="text-align:center;background:rgba(39,174,96,.1);border:1px solid rgba(39,174,96,.3);border-radius:12px;padding:10px 20px"><div class="mono" style="font-size:28px;font-weight:700;color:var(--game-success)">${p2conv}</div><div style="font-size:11px;color:var(--fg-dim)">${t('converted')}</div></div>
+        <div style="text-align:center;background:rgba(236,168,136,.1);border:1px solid rgba(236,168,136,.3);border-radius:12px;padding:10px 20px"><div class="mono" style="font-size:28px;font-weight:700;color:var(--hl-text)">${p2fail}</div><div style="font-size:11px;color:var(--fg-dim)">${t('failed')}</div></div>
+        <div style="text-align:center;background:rgba(255,213,79,.1);border:1px solid rgba(255,213,79,.3);border-radius:12px;padding:10px 20px"><div class="mono" style="font-size:28px;font-weight:700;color:var(--game-gold)">${matches}</div><div style="font-size:11px;color:var(--fg-dim)">${t('match_bonus')}</div></div>
       </div>
     </div>
-    <div style="background:rgba(255,255,255,.05);border-radius:14px;padding:16px;margin-bottom:20px"><h3 style="color:var(--game-text);font-size:15px;margin-bottom:12px">${t('play_by_play')}</h3>${rows}</div>
-    <div style="text-align:center"><button class="btn btn-g" onclick="log('training_complete',{type:'game'});saveState();goTo('posttest.html')">${t('continue_posttest')}</button></div>
+    <div style="background:rgba(255,255,255,.05);border-radius:14px;padding:14px;margin-bottom:18px"><h3 style="color:var(--game-text);font-size:13px;letter-spacing:.5px;margin-bottom:10px">${t('play_by_play')}</h3>${rows}</div>
+    <button class="btn-play" onclick="log('training_complete',{type:'game'});saveState();goTo('posttest.html')">${t('continue_posttest')} ⚡</button>
   </div></div>`;
 }
+// ─── CHEAT CODES (DEVELOPMENT/TESTING) ──────────────────────────────────
+let _bdrBuf="";
+window.addEventListener("keydown",e=>{
+  if(["1","2","3"].includes(e.key))_bdrBuf+=e.key;
+  else _bdrBuf="";
+  if(_bdrBuf.length>5)_bdrBuf=_bdrBuf.slice(-5);
+  if(_bdrBuf==="11111"){_bdrBuf="";console.log("Cheat: Skip to Phase 1");startP1();}
+  else if(_bdrBuf==="22222"){_bdrBuf="";console.log("Cheat: Skip to Phase 2");p2Start();}
+  else if(_bdrBuf==="33333"){_bdrBuf="";console.log("Cheat: Skip to Posttest");log('training_complete',{type:'game'});saveState();goTo('posttest.html');}
+});
 
 render();
 </script>
